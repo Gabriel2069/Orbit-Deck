@@ -3344,6 +3344,9 @@ export function openOverview() {
     map.style.gridTemplateColumns = `repeat(${g.cols}, 1fr)`;
     map.style.gridTemplateRows = `repeat(${g.rows}, 1fr)`;
     const t = h('button', 'ov-tile' + (i === curPage ? ' on' : ''), map, h('div', 'ov-name', h('b', null, `${i + 1}`), rich(` ${p.icon || ''} ${p.title}`)));
+    const tint = PhoneBoxAppearance.resolve(cfg.display?.appearance, p.appearance).elementColor;
+    if (tint) t.style.setProperty('--orbit-tint', tint);
+    t.setAttribute('aria-current', i === curPage ? 'page' : 'false');
     t.addEventListener('click', (e) => { e.stopPropagation(); haptic(); closeOverview(); goPage(i, true); });
     return t;
   };

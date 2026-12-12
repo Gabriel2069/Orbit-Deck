@@ -32,11 +32,48 @@ body[data-theme="default"]:not(.e-ink) .analog .hh { stroke: #273232; }
 body[data-theme="default"]:not(.e-ink) .analog .mh { stroke: #485751; }
 body[data-theme="default"]:not(.e-ink) .analog text { fill: #253030; font-weight: 650; }
 body[data-theme="default"]:not(.e-ink) .analog .hub { fill: #a9523d; }
-.orbit-rest .clock { font-variant-numeric: tabular-nums; letter-spacing: -.055em; font-weight: 550; }
+body[data-theme="default"]:not(.e-ink) .orbit-rest .clock { font-variant-numeric: tabular-nums; letter-spacing: -.055em; font-weight: 550; }
 body[data-theme="default"]:not(.e-ink) .orbit-rest .mm { color: var(--orbit-tint,#ffbb99); }
-.orbit-rest .date { letter-spacing: .045em; }
+body[data-theme="default"]:not(.e-ink) .orbit-rest .date { letter-spacing: .045em; }
 body[data-theme="default"]:not(.e-ink) #overview {
   background: linear-gradient(145deg,#171e28,#0c1016);
 }
 body[data-theme="default"]:not(.e-ink) .ov-tile { border-radius: 18px; }
 body[data-theme="default"]:not(.e-ink) #dots i.on { background: #d8e4e1; }
+
+/* The page accent follows the same widget layout into the miniature navigator. */
+body[data-theme="default"]:not(.e-ink) .ov-tile {
+  background: linear-gradient(135deg,#29323e,#171d26 80%);
+  padding: 9px;
+}
+body[data-theme="default"]:not(.e-ink) .ov-tile.on {
+  border-color: var(--orbit-tint);
+  box-shadow: inset 0 -3px var(--orbit-tint);
+}
+body[data-theme="default"]:not(.e-ink) .ov-map span {
+  border: 1px solid rgba(226,235,241,.13);
+  background: rgba(174,194,211,.11);
+}
+body[data-theme="default"]:not(.e-ink) .ov-name b { color: var(--orbit-tint); }
+body[data-theme="default"]:not(.e-ink) .cal-d.today {
+  border-radius: 99px;
+  background: var(--orbit-tint);
+  color: #18212a;
+}
+body[data-theme="default"]:not(.e-ink) .cal-h { letter-spacing: .04em; }
+body[data-theme="default"]:not(.e-ink) .w-title { letter-spacing: .075em; }
+body[data-theme="default"]:not(.e-ink) .cal,
+body[data-theme="default"]:not(.e-ink) .w-stat { font-variant-numeric: tabular-nums; }
+body[data-theme="default"]:not(.e-ink) :is(.ov-tile,.cal-nav,.ov-pc):focus-visible {
+  outline: 2px solid var(--orbit-tint);
+  outline-offset: -3px;
+}
+@media (max-width: 540px) {
+  #overview .ov-head { flex-wrap: wrap; }
+  #overview .ov-head small { flex: 1 1 100%; margin-inline-start: 0; }
+  #ovGrid { grid-template-columns: repeat(2,minmax(0,1fr)); grid-auto-rows: minmax(68px,1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #dots i, .ov-tile { transition: none; }
+  .ov-tile:active { transform: none; }
+}
