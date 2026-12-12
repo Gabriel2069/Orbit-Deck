@@ -544,6 +544,12 @@ public sealed class DisplayConfig
     public bool TabletRows { get; set; }
     /// <summary>default, amoled, midnight, warm, graphite, white, instrument, terminal, neumorphism, depth, orbit-midnight or system (white in a light system theme, default in a dark one).</summary>
     public string Theme { get; set; } = "default";
+    /// <summary>Orbit glass reflection strength (0–100). Does not replace the existing widget fill setting.</summary>
+    public int OrbitGlassStrength { get; set; } = 70;
+    /// <summary>optical (layered gradients) or focus (live blur on a single touched glass card).</summary>
+    public string OrbitRefraction { get; set; } = "optical";
+    /// <summary>fluid, subtle or off. Only affects Orbit Midnight.</summary>
+    public string OrbitMotion { get; set; } = "fluid";
     /// <summary>Reduce motion and fast widget refreshes on e-ink displays.</summary>
     [JsonConverter(typeof(OptInBoolJsonConverter))]
     public bool EInk { get; set; }
@@ -1708,6 +1714,9 @@ public sealed partial class ConfigStore(string path)
         c.Display.Appearance?.Normalize();
         c.Display.CustomFontWeights = c.Display.CustomFontWeights?.Normalized();
         c.Display.WidgetFill = Math.Clamp(c.Display.WidgetFill, 0, 100);
+        c.Display.OrbitGlassStrength = Math.Clamp(c.Display.OrbitGlassStrength, 0, 100);
+        c.Display.OrbitRefraction = c.Display.OrbitRefraction == "focus" ? "focus" : "optical";
+        c.Display.OrbitMotion = c.Display.OrbitMotion is "subtle" or "off" ? c.Display.OrbitMotion : "fluid";
         c.Display.Theme = c.Display.Theme is "amoled" or "midnight" or "warm" or "graphite" or "white" or "instrument" or "terminal" or "neumorphism" or "depth" or "orbit-midnight" or "system" ? c.Display.Theme : "default";
         c.Display.Hour12 = Hour12JsonConverter.Normalize(c.Display.Hour12);
         c.Display.WeekStart = c.Display.WeekStart is "auto" or "sunday" ? c.Display.WeekStart : "monday";

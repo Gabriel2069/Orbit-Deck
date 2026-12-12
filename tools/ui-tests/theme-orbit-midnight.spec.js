@@ -14,3 +14,18 @@ test('Orbit light responds to a pointer and clears on cancellation',async({page}
   await card.dispatchEvent('pointercancel',{pointerType:'touch',bubbles:true});
   await expect(card).not.toHaveClass(/orbit-lit/);
 });
+
+test('Orbit local controls preserve geometry and disable specular motion',async({page})=>{
+  await show(page,{theme:'orbit-midnight',orbitGlassStrength:25,orbitMotion:'off',orbitRefraction:'focus'});
+  await expect(page.locator('body')).toHaveClass(/orbit-motion-off/);
+  await expect(page.locator('body')).toHaveClass(/orbit-refraction-focus/);
+  expect(await page.locator('body').evaluate(b=>b.style.getPropertyValue('--orbit-strength'))).toBe('0.25');
+  const card=page.locator('.w-stat').first();
+  await card.dispatchEvent('pointerdown',{pointerType:'touch',clientX:25,clientY:25,bubbles:true});
+  await expect(card).not.toHaveClass(/orbit-lit/);
+});
+test('Orbit samples a bounded wallpaper palette locally',async({page})=>{
+  await show(page,{theme:'orbit-midnight'});
+  const result=await page.evaluate(async()=>{const {orbitTintFromPixels}=await import('/panel/theme-orbit.js');return [orbitTintFromPixels(new Uint8ClampedArray([255,0,0,255])),orbitTintFromPixels(new Uint8ClampedArray([0,0,0,0]))];});
+  expect(result).toEqual(['149, 82, 117',null]);
+});

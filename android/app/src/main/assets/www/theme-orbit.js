@@ -33,14 +33,42 @@ function draw() {
 }
 function hover(e) { if (e.pointerType === 'mouse' && e.buttons === 0) point(e); }
 function end(e) { if (e.pointerType !== 'mouse' || e.type === 'pointercancel') clear(); }
-function leave(e) { if (!e.relatedTarget) clear(); }
-const bindings = [['pointerdown',point],['pointermove',hover],['pointerup',end],['pointercancel',end],['pointerout',leave],['visibilitychange',clear]];
+function leave(e) {
+  if (lit && (!(e.relatedTarget instanceof Node) || !lit.contains(e.relatedTarget))) clear();
+}
+const bindings = [['pointerdown',point],['pointermove',hover],['pointerup',end],['pointercancel',end],['pointerout',leave],['visibilitychange',clear],['scroll',clear]];
 export function orbitMotion(on) {
   if (enabled === on) return;
   enabled = on;
   for (const [name,fn] of bindings) {
-    if (on) document.addEventListener(name,fn,{passive:true});
-    else document.removeEventListener(name,fn);
+    if (on) document.addEventListener(name,fn,{passive:true,capture:name==='scroll'});
+    else document.removeEventListener(name,fn,name==='scroll');
   }
   if (!on) clear();
+}
+
+/** Sample an already decoded wallpaper once. Never sends image pixels or a derived colour to the computer.
+ * Bounded saturation/luminance keeps the Midnight identity and text contrast even with a bright wallpaper. */
+export function orbitTintFromPixels(data) {
+  let r=0,g=0,b=0,weight=0;
+  for(let i=0;i+3<data.length;i+=4){
+    if(data[i+3]<128) continue;
+    const max=Math.max(data[i],data[i+1],data[i+2]),min=Math.min(data[i],data[i+1],data[i+2]);
+    const w=(.25+(max-min)/255)*(.25+max/255);
+    r+=data[i]*w;g+=data[i+1]*w;b+=data[i+2]*w;weight+=w;
+  }
+  if(!weight) return null;
+  return [r/weight,g/weight,b/weight].map((v,i)=>Math.round([92,126,180][i]*.65+v*.35)).join(', ');
+}
+export function orbitWallpaperTint(img) {
+  const root=document.documentElement;
+  if(!img){root.style.removeProperty('--orbit-wallpaper-rgb');return;}
+  try{
+    const c=document.createElement('canvas'); c.width=12;c.height=8;
+    const ctx=c.getContext('2d',{willReadFrequently:true});
+    ctx.drawImage(img,0,0,12,8);
+    const color=orbitTintFromPixels(ctx.getImageData(0,0,12,8).data);
+    if(color) root.style.setProperty('--orbit-wallpaper-rgb',color);
+    else root.style.removeProperty('--orbit-wallpaper-rgb');
+  }catch(_){root.style.removeProperty('--orbit-wallpaper-rgb');}
 }
