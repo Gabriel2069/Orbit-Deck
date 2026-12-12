@@ -1,5 +1,9 @@
 name: Orbit Desk Mac and Android release
 on:
+  workflow_run:
+    workflows: [build]
+    types: [completed]
+    branches: [orbit/liquid-glass-v05]
   workflow_dispatch:
     inputs:
       version:
@@ -21,11 +25,67 @@ concurrency:
   group: orbit-android-release
   cancel-in-progress: false
 jobs:
+  # One-shot, explicitly authorized release candidate. No untrusted checkout or artifacts.
+  auto_release_0113:
+    if: github.repository == 'Gabriel2069/phonebox' && github.event_name == 'workflow_run' && github.event.workflow_run.id == 49033278370 && github.event.workflow_run.head_sha == 'b0153606851138cb61a472518146ab8749967e11' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact approved revision, integrate and dispatch signed release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APPROVED_RUN: '49033278370'
+          APPROVED_SHA: b0153606851138cb61a472518146ab8749967e11
+          ORIGINAL_BASE: 1f216688db9e26e085c9988d071e6c7522682b5b
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, subprocess
+          repo = os.environ['GITHUB_REPOSITORY']
+          run_id, tested, base = (os.environ[k] for k in ['APPROVED_RUN','APPROVED_SHA','ORIGINAL_BASE'])
+          def api(path, *args):
+              return json.loads(subprocess.check_output(['gh','api',f'repos/{repo}/{path}',*args],text=True))
+          run = api(f'actions/runs/{run_id}')
+          if (run['status'],run['conclusion'],run['path'],run['head_sha'],run['head_branch'],run['event'],run.get('head_repository',{}).get('full_name')) != ('completed','success','.github/workflows/build.yml',tested,'orbit/liquid-glass-v05','pull_request',repo):
+              raise SystemExit('Exact approved run required')
+          jobs=api(f'actions/runs/{run_id}/jobs?filter=latest&per_page=100')
+          required={'Android panel (APK)','UI tests (panel and settings in a browser)','Agent (osx-arm64)','Release metadata','Artifact transfer contract / upload','Artifact transfer contract / download'}
+          passed={j['name'] for j in jobs['jobs'] if j['status']=='completed' and j['conclusion']=='success'}
+          if not required <= passed: raise SystemExit('Missing approved jobs: '+str(required-passed))
+          pr=api('pulls/2')
+          if pr['head']['sha']!=tested or pr['head']['repo']['full_name']!=repo or pr['base']['ref']!='main':
+              raise SystemExit('Unexpected PR revision')
+          if pr['draft']: raise SystemExit('PR must be ready for review')
+          if not pr['merged']:
+              if pr['state']!='open': raise SystemExit('PR is not open')
+              current=api('branches/main')['commit']['sha']
+              subprocess.run(['git','fetch','origin','main'],check=True)
+              subprocess.run(['git','diff','--exit-code',base,current,'--','.',':(exclude).github/workflows/orbit-android-release.yml'],check=True)
+              merge=api('pulls/2/merge','-X','PUT','-f','sha='+tested,'-f','merge_method=merge','-f','commit_title=Orbit Midnight 0.11.3: approved Liquid Glass revision')
+              if not merge.get('merged'): raise SystemExit('Merge not confirmed')
+          current=api('branches/main')['commit']['sha']
+          subprocess.run(['git','fetch','origin','main'],check=True)
+          subprocess.run(['git','merge-base','--is-ancestor',tested,current],check=True)
+          subprocess.run(['git','diff','--exit-code',tested,current,'--','.',':(exclude).github/workflows/orbit-android-release.yml'],check=True)
+          existing=json.loads(subprocess.check_output(['gh','release','list','-R',repo,'--limit','100','--json','tagName'],text=True))
+          if any(x['tagName']=='v0.11.3' for x in existing):
+              print('Already released'); raise SystemExit(0)
+          subprocess.run(['gh','workflow','run','orbit-android-release.yml','-R',repo,'--ref','main','-f','version=0.11.3','-f','version_code=78','-f','approved_run='+run_id],check=True)
+          print('Signed release dispatched for',current)
+          PY
   checks:
-    if: github.repository == 'Gabriel2069/phonebox' && github.ref == 'refs/heads/main' && inputs.approved_run == ''
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'Gabriel2069/phonebox' && github.ref == 'refs/heads/main' && inputs.approved_run == ''
     uses: ./.github/workflows/build.yml
   reuse:
-    if: github.repository == 'Gabriel2069/phonebox' && github.ref == 'refs/heads/main' && inputs.approved_run != ''
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'Gabriel2069/phonebox' && github.ref == 'refs/heads/main' && inputs.approved_run != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -66,7 +126,7 @@ jobs:
           PY
   build:
     needs: [checks, reuse]
-    if: ${{ always() && !cancelled() && github.repository == 'Gabriel2069/phonebox' && github.ref == 'refs/heads/main' && ((needs.checks.result == 'success' && needs.reuse.result == 'skipped') || (needs.checks.result == 'skipped' && needs.reuse.result == 'success')) }}
+    if: ${{ always() && !cancelled() && github.event_name == 'workflow_dispatch' && github.repository == 'Gabriel2069/phonebox' && github.ref == 'refs/heads/main' && ((needs.checks.result == 'success' && needs.reuse.result == 'skipped') || (needs.checks.result == 'skipped' && needs.reuse.result == 'success')) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -142,7 +202,7 @@ jobs:
           if-no-files-found: error
   mac:
     needs: [checks, reuse]
-    if: ${{ always() && !cancelled() && github.repository == 'Gabriel2069/phonebox' && github.ref == 'refs/heads/main' && ((needs.checks.result == 'success' && needs.reuse.result == 'skipped') || (needs.checks.result == 'skipped' && needs.reuse.result == 'success')) }}
+    if: ${{ always() && !cancelled() && github.event_name == 'workflow_dispatch' && github.repository == 'Gabriel2069/phonebox' && github.ref == 'refs/heads/main' && ((needs.checks.result == 'success' && needs.reuse.result == 'skipped') || (needs.checks.result == 'skipped' && needs.reuse.result == 'success')) }}
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
