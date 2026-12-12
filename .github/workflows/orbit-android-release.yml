@@ -186,6 +186,7 @@ jobs:
           if-no-files-found: error
   publish:
     needs: [build, mac]
+    if: ${{ always() && !cancelled() && needs.build.result == 'success' && needs.mac.result == 'success' && github.repository == 'Gabriel2069/phonebox' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
