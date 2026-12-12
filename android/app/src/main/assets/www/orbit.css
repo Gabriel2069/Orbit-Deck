@@ -253,3 +253,11 @@ body[data-theme="orbit-midnight"]:not(.e-ink) .toast { background:linear-gradien
 @keyframes orbit-tile-in { from { opacity:0;transform:translateY(8px) scale(.98); } to { opacity:1;transform:none; } }
 body[data-theme="orbit-midnight"]:not(.e-ink).no-shadows .w, body[data-theme="orbit-midnight"]:not(.e-ink).no-shadows .w :is(.key,.proc,.q-card), body[data-theme="orbit-midnight"]:not(.e-ink) .w[data-widget-shadow="false"] :is(.key,.proc,.q-card) { box-shadow:none !important; }
 @media (prefers-reduced-motion:reduce) { body[data-theme="orbit-midnight"]:not(.e-ink) :is(#overview,.ov-tile,.key,.ic,.ov-pc,.cal-nav,#dots .dot,.deck-button,.chip-btn,.toast) { animation:none !important; transition:none !important; } body[data-theme="orbit-midnight"]:not(.e-ink) :is(.key,.ic,.ov-tile,.ov-pc,.cal-nav,#dots .dot,.deck-button,.chip-btn):is(:hover,:active) { transform:none; } }
+
+/* Local specular light follows the interaction, without moving widgets or running a background animation. */
+body[data-theme="orbit-midnight"]:not(.e-ink) .page .w.card:is([data-widget-surface="glass"],:not([data-widget-surface])):not(.w-shortcuts,.w-processes,.w-quotas,.w-note,.w-image,.w-discord-bar,.bare-html)::before {
+  background:radial-gradient(ellipse 80% 100% at var(--orbit-light-x,50%) var(--orbit-light-y,20%),rgba(202,228,255,.23),rgba(125,177,255,.09) 36%,transparent 72%);
+  opacity:0; transition:opacity 260ms ease;
+}
+body[data-theme="orbit-midnight"]:not(.e-ink) .page .w.card:is([data-widget-surface="glass"],:not([data-widget-surface])):not(.w-shortcuts,.w-processes,.w-quotas,.w-note,.w-image,.w-discord-bar,.bare-html).orbit-lit::before { opacity:1; transition-duration:105ms; }
+@media (prefers-reduced-motion:reduce) { body[data-theme="orbit-midnight"]:not(.e-ink) .page .w.card:is([data-widget-surface="glass"],:not([data-widget-surface])):not(.w-shortcuts,.w-processes,.w-quotas,.w-note,.w-image,.w-discord-bar,.bare-html)::before { opacity:0; transition:none; } }

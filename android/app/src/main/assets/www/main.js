@@ -5,6 +5,7 @@ import { designGrid, gridForViewport, hasUprightLayout, landscapePlace, placeWid
 import { W } from './registry.js';
 import './appearance.js';
 import { depthMotion } from './theme-depth.js';
+import { orbitMotion } from './theme-orbit.js';
 import './tones.js';
 import { batteryReminder } from './battery-reminder.js';
 import { cached } from './widgets/helpers.js';
@@ -4457,6 +4458,7 @@ function applyTheme() {
   // on <html> too: theme-instrument.css sets its colours there, for everything under it (#1260)
   document.documentElement.dataset.theme = name;
   depthMotion(name === 'depth' || name === 'orbit-midnight');
+  orbitMotion(name === 'orbit-midnight');
   return name;
 }
 
