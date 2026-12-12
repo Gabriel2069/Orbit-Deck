@@ -88,6 +88,15 @@ public class UpdateBundleTests : IDisposable
         Assert.Equal("old", File.ReadAllText(Path.Combine(app, "Contents", "MacOS", "PhoneBoxAgent")));
     }
 
+    private async Task MakeDiskImageAsync(string src, string dmg, string volume)
+    {
+        var create = new ProcessStartInfo("/usr/bin/hdiutil", ["create", "-volname", volume,
+            "-srcfolder", src, "-fs", "HFS+", "-size", "32m", "-format", "UDZO", dmg]);
+        var result = await ToolProcess.RunAsync(create, TimeSpan.FromMinutes(2), CancellationToken.None);
+        Assert.True(result.ExitCode == 0, $"hdiutil create failed: {result.Output} {result.Error}");
+        Assert.True(File.Exists(dmg) && new FileInfo(dmg).Length > 0, "disk image fixture missing or empty");
+    }
+
     [Fact]
     public async Task AppIsCopiedOutOfARealDiskImageAndTheImageIsDetached()
     {
@@ -96,10 +105,7 @@ public class UpdateBundleTests : IDisposable
         var app = MakeApp("image-src", "from-the-image");
         File.WriteAllText(Path.Combine(app, "Contents", "Info.plist"), "<plist/>");
         var dmg = Path.Combine(_root, "PhoneBox-test.dmg");
-        var create = Process.Start(new ProcessStartInfo("/usr/bin/hdiutil", ["create", "-volname", "PhoneBoxTest", "-srcfolder", src, "-format", "UDZO", dmg])
-            { RedirectStandardOutput = true, RedirectStandardError = true })!;
-        await create.WaitForExitAsync();
-        Assert.Equal(0, create.ExitCode);
+        await MakeDiskImageAsync(src, dmg, "PhoneBoxTest");
 
         var destination = Path.Combine(_root, "extracted", "PhoneBox.app");
         Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
@@ -119,13 +125,12 @@ public class UpdateBundleTests : IDisposable
         Directory.CreateDirectory(src);
         File.WriteAllText(Path.Combine(src, "readme.txt"), "no app here");
         var dmg = Path.Combine(_root, "empty.dmg");
-        var create = Process.Start(new ProcessStartInfo("/usr/bin/hdiutil", ["create", "-volname", "PhoneBoxEmpty", "-srcfolder", src, "-format", "UDZO", dmg])
-            { RedirectStandardOutput = true, RedirectStandardError = true })!;
-        await create.WaitForExitAsync();
+        await MakeDiskImageAsync(src, dmg, "PhoneBoxEmpty");
 
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
             UpdateService.ExtractAppAsync(dmg, Path.Combine(_root, "never", "PhoneBox.app"), CancellationToken.None));
         Assert.Contains("no PhoneBox.app", error.Message);
+        Assert.False(Directory.Exists(Path.Combine(_root, "never", "PhoneBox.app")));
     }
 }
 

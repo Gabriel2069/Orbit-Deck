@@ -3,7 +3,7 @@
 A revisão consolida as sete páginas existentes. O preset atualizado é opcional: não reimportar por cima de configurações personalizadas sem exportá-las primeiro. O visual é inspirado na Apple, não é um produto Apple. O tema padrão Orbit permanece limitado às páginas identificadas pelo pacote.
 
 ## Publicação controlada
-O workflow Orbit Desk Mac and Android release agora exige a execução integral de build.yml e gera, para a mesma versão, APK, DMG ARM64 e SHA256SUMS. Assinaturas permanentes distintas para Mac e Android. Não publicar antes dos checks. O certificado macOS é próprio, não notarizado; nenhuma conta Apple Developer paga. Não desabilitar Gatekeeper globalmente. A instalação inicial pode precisar de aprovação manual em Privacidade e Segurança, e de renovar Acessibilidade.
+O workflow Orbit Desk Mac and Android release agora exige os checks relevantes de build.yml (Android, UI, macOS ARM64, metadados e artefatos) e gera, para a mesma versão, APK, DMG ARM64 e SHA256SUMS. Assinaturas permanentes distintas para Mac e Android. Não publicar antes dos checks. O certificado macOS é próprio, não notarizado; nenhuma conta Apple Developer paga. Não desabilitar Gatekeeper globalmente. A instalação inicial pode precisar de aprovação manual em Privacidade e Segurança, e de renovar Acessibilidade.
 
 ## Primeira migração
 1. Preserve a instalação atual e exporte as páginas/configurações do agente. Não use o ativador antigo.
@@ -14,4 +14,7 @@ O workflow Orbit Desk Mac and Android release agora exige a execução integral 
 6. No Galaxy, instale o APK assinado. Se a assinatura debug antiga não for compatível, faça backup e desinstale o antigo apenas quando o novo estiver disponível. Pareie novamente se necessário.
 
 ## Pendências verificáveis
-CI completo da revisão, build assinado com os secrets reais, instalação, atualização entre duas releases e medição física no Mac/A10s. Nenhum deles é considerado concluído apenas por criar o workflow.
+CI obrigatório da revisão, build assinado com os secrets reais, instalação, atualização entre duas releases e medição física no Mac/A10s. Nenhum deles é considerado concluído apenas por criar o workflow.
+
+## Revisão Midnight
+A atmosfera Orbit utiliza azul meia-noite, ardósia e azul-aço; o cobre do StandBy e as cores semânticas de status permanecem. Presets novos não substituem preferências já gravadas. O CI automático do fork limita o agente a macOS ARM64; Windows/Linux continuam disponíveis por execução manual do build e iOS por execução manual do workflow ios. O teste de rejeição de DMG foi mantido e a geração da imagem de teste passou a verificar o resultado e usar HFS+ com tamanho explícito. A aprovação depende da nova execução real.

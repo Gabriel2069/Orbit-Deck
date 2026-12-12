@@ -20,6 +20,8 @@ permissions:
 jobs:
   simulator:
     name: iOS Simulator build
+    # Orbit Desk has no iOS installation. Keep an explicit manual diagnostic.
+    if: github.repository != 'Gabriel2069/phonebox' || github.event_name == 'workflow_dispatch'
     runs-on: macos-15
     timeout-minutes: 40
     steps:

@@ -15,8 +15,8 @@
         "pagePadding": 10,
         "border": true,
         "shadow": false,
-        "elementColor": "#AACED0",
-        "sliderColor": "#AACED0"
+        "elementColor": "#A7C9F6",
+        "sliderColor": "#A7C9F6"
       },
       "widgets": [
         {
@@ -221,8 +221,8 @@
         "gap": 9,
         "padding": 10,
         "pagePadding": 10,
-        "elementColor": "#9ED2BB",
-        "sliderColor": "#9ED2BB"
+        "elementColor": "#9DBBF0",
+        "sliderColor": "#9DBBF0"
       },
       "widgets": [
         {
@@ -300,8 +300,8 @@
         "gap": 9,
         "padding": 10,
         "pagePadding": 10,
-        "elementColor": "#EABD92",
-        "sliderColor": "#EABD92"
+        "elementColor": "#96B9E8",
+        "sliderColor": "#96B9E8"
       },
       "widgets": [
         {
