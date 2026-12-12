@@ -218,3 +218,102 @@ html[data-theme="depth"] body.e-ink .page > .grid { transform: none !important; 
   html[data-theme="depth"] .key,
   html[data-theme="depth"] #dots i { transition: none; }
 }
+
+
+/* StandBy Edition / visual revision 0.2
+   Keep PhoneBox's rendering and control semantics intact. No live blur on tiles,
+   extra scripts, external fonts or network requests. Explicit appearance overrides
+   remain authoritative. All changes are scoped to Depth and normal displays. */
+html[data-theme="depth"] {
+  --bg: #080a10;
+  --card-rgb: 29, 32, 41;
+  --card-alpha: .86;
+  --card-hi: rgba(53, 57, 68, .94);
+  --text: #f7f8fa;
+  --muted: #b7bcc6;
+  --dim: #959ca8;
+  --dp-near-rgb: 34, 37, 47;
+  --dp-near-alpha: .88;
+  --dp-sheen: rgba(255,255,255,.10);
+  --dp-rim-top: rgba(255,255,255,.32);
+  --dp-rim: rgba(255,255,255,.12);
+  --dp-chip: rgba(34,38,49,.94);
+  --dp-window: rgba(25,28,36,.96);
+  --dp-sh-far: 0 4px 12px -6px rgba(0,0,0,.54);
+  --dp-sh-near: 0 9px 20px -10px rgba(0,0,0,.65);
+  --cpu: #64d2ff;
+  --gpu: #30d158;
+  --ram: #bf9af2;
+  --net: #ff9f0a;
+}
+html[data-theme="depth"] body:not(.e-ink):not(.has-wallpaper)::before {
+  background:
+    radial-gradient(66% 110% at 9% 100%, rgba(61,89,150,.34), transparent 73%),
+    radial-gradient(58% 95% at 91% 4%, rgba(var(--ambient),.21), transparent 72%),
+    radial-gradient(48% 85% at 48% 12%, rgba(122,110,169,.17), transparent 80%),
+    #080a10;
+}
+html[data-theme="depth"] body:not(.e-ink):not(.has-wallpaper) .page.has-glass::before {
+  background:
+    radial-gradient(55% 90% at 10% 100%, #263d66, transparent 76%),
+    radial-gradient(54% 95% at 88% 0%, #363054, transparent 80%),
+    radial-gradient(46% 72% at 58% 85%, #17434c, transparent 80%),
+    #0b0e17;
+}
+html[data-theme="depth"] body:not(.e-ink) .w.card:not([data-widget-surface="flat"]):not([data-widget-surface="borderless"]):not([data-widget-surface="glass"]):not(.w-shortcuts):not(.w-processes):not(.w-quotas):not(.w-note):not(.w-image):not(.w-discord-bar):not(.bare-html) {
+  border-radius: 23px;
+  border-radius: clamp(15px, 10cqmin, 26px);
+  background: linear-gradient(155deg, var(--dp-sheen), transparent 42%), var(--dp-face);
+}
+html[data-theme="depth"] body:not(.e-ink) .w.card[data-widget-surface="glass"]:not(.w-shortcuts):not(.w-processes):not(.w-quotas):not(.w-note):not(.w-image):not(.w-discord-bar):not(.bare-html) {
+  background: linear-gradient(150deg, rgba(255,255,255,calc(.19 * var(--tile-fill,1))), rgba(255,255,255,calc(.07 * var(--tile-fill,1))) 50%, rgba(255,255,255,calc(.10 * var(--tile-fill,1))));
+}
+html[data-theme="depth"] body:not(.e-ink) .w-title,
+html[data-theme="depth"] body:not(.e-ink) .t-label {
+  letter-spacing: .005em;
+  text-transform: none;
+  font-weight: 600;
+}
+html[data-theme="depth"] body:not(.e-ink) .clock {
+  font-weight: 500;
+  letter-spacing: -.045em;
+}
+html[data-theme="depth"] body:not(.e-ink) .clock .colon { opacity: .94; }
+html[data-theme="depth"] body:not(.e-ink) .clock .colon.dim { opacity: .35; }
+html[data-theme="depth"] body:not(.e-ink) .date { color: var(--muted); letter-spacing: -.015em; }
+html[data-theme="depth"] body:not(.e-ink) .w-clock.clock-centered .date { letter-spacing: .005em; }
+html[data-theme="depth"] body:not(.e-ink) .analog .face { fill: #151821; stroke: rgba(255,255,255,.18); stroke-width: 1; }
+html[data-theme="depth"] body:not(.e-ink) .analog .tk { stroke: rgba(255,255,255,.36); }
+html[data-theme="depth"] body:not(.e-ink) .analog .tk.b { stroke: rgba(255,255,255,.87); }
+html[data-theme="depth"] body:not(.e-ink) .analog text { fill: #f4f5f8; font-weight: 600; }
+html[data-theme="depth"] body:not(.e-ink) .analog .sh { stroke: #ff9f0a; }
+html[data-theme="depth"] body:not(.e-ink) .analog .hub { fill: #ff9f0a; }
+html[data-theme="depth"] body:not(.e-ink) .w-calendar .cal-d { border-radius: 50%; }
+html[data-theme="depth"] body:not(.e-ink) .w-calendar .cal-d.today { background: #ff453a; color: #fff; }
+html[data-theme="depth"] body:not(.e-ink) .w-calendar .cal-month { font-weight: 700; }
+html[data-theme="depth"] body:not(.e-ink) .w-calendar .cal-month.away { color: #ff9f97; }
+html[data-theme="depth"] body:not(.e-ink) .wx-temp { font-weight: 300; letter-spacing: -.055em; }
+html[data-theme="depth"] body:not(.e-ink) .fc-t { color: #d0d7e3; }
+html[data-theme="depth"] body:not(.e-ink) .fc-v { font-weight: 600; }
+html[data-theme="depth"] body:not(.e-ink) .w-media .m-app { text-transform: none; letter-spacing: 0; color: var(--muted); }
+html[data-theme="depth"] body:not(.e-ink) .w-media .m-title { font-weight: 650; letter-spacing: -.022em; }
+html[data-theme="depth"] body:not(.e-ink) .w-media .art-wrap { border-radius: 11px; border-radius: clamp(9px, 5cqh, 15px); }
+html[data-theme="depth"] body:not(.e-ink) .w-media .ic.play { background: var(--text); color: #10131a; }
+html[data-theme="depth"] body:not(.e-ink) .w-media .bar::before { background: rgba(255,255,255,.18); }
+html[data-theme="depth"] body:not(.e-ink) .w-volume .vb { background: rgba(255,255,255,.14); }
+html[data-theme="depth"] body:not(.e-ink) .w-volume .vb-v { font-weight: 600; letter-spacing: -.025em; }
+html[data-theme="depth"] body:not(.e-ink) .w-shortcuts:not([data-widget-surface="flat"]):not([data-widget-surface="borderless"]) .key:not(.k-cover) {
+  border-radius: 20px;
+}
+html[data-theme="depth"] body:not(.e-ink) .key .k-label { letter-spacing: -.01em; font-weight: 600; }
+html[data-theme="depth"] body:not(.e-ink) #dots { border-radius: 999px; }
+html[data-theme="depth"] body:not(.e-ink) #dots i.on { background: #f7f8fa; }
+/* Less GPU pressure on low-end devices: static frosted overlays with opaque
+   fallback, no sampling of the page underneath. Keep the upstream motion
+   and focus behavior, and its reduced-motion handling. */
+html[data-theme="depth"] body:not(.e-ink) .ap-card,
+html[data-theme="depth"] body:not(.e-ink) .p-sheet,
+html[data-theme="depth"] body:not(.e-ink) #overview {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
