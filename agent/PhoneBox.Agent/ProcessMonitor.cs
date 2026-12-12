@@ -85,6 +85,8 @@ public sealed class ProcessMonitor(ILogger<ProcessMonitor> log, SessionMonitor s
                     _lastTs = 0;
                     _groups = [];
                     _args.Clear();
+                    // Release process metadata and icon caches when an Eco panel stops reading processes.
+                    if (power?.Eco == true) { _icons.Clear(); _meta.Clear(); }
                 }
                 await Task.Delay(power?.Eco == true ? 1000 : 250, ct); // Eco trades wake latency for fewer checks
             }
