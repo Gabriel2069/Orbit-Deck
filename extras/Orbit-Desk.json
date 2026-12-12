@@ -6,14 +6,14 @@
       "title": "Hoje",
       "icon": "◉",
       "appearance": {
-        "style": "flat",
+        "style": "glass",
         "font": "sans",
         "fontScale": 100,
-        "radius": 20,
+        "radius": 24,
         "gap": 9,
         "padding": 10,
         "pagePadding": 10,
-        "border": false,
+        "border": true,
         "shadow": false,
         "elementColor": "#AACED0",
         "sliderColor": "#AACED0"
@@ -29,7 +29,12 @@
             "numbers": true,
             "seconds": false
           },
-          "id": "orbit-day-1"
+          "id": "orbit-day-1",
+          "appearance": {
+            "style": "flat",
+            "border": false,
+            "shadow": false
+          }
         },
         {
           "type": "calendar",
@@ -96,7 +101,7 @@
         "style": "glass",
         "font": "sans",
         "fontScale": 100,
-        "radius": 20,
+        "radius": 24,
         "gap": 9,
         "padding": 10,
         "pagePadding": 10,
@@ -154,7 +159,7 @@
         "style": "glass",
         "font": "sans",
         "fontScale": 100,
-        "radius": 20,
+        "radius": 24,
         "gap": 9,
         "padding": 10,
         "pagePadding": 10,
@@ -212,7 +217,7 @@
         "style": "glass",
         "font": "sans",
         "fontScale": 100,
-        "radius": 20,
+        "radius": 24,
         "gap": 9,
         "padding": 10,
         "pagePadding": 10,
@@ -291,7 +296,7 @@
         "style": "glass",
         "font": "sans",
         "fontScale": 100,
-        "radius": 20,
+        "radius": 24,
         "gap": 9,
         "padding": 10,
         "pagePadding": 10,
@@ -345,7 +350,7 @@
         "style": "glass",
         "font": "sans",
         "fontScale": 100,
-        "radius": 20,
+        "radius": 24,
         "gap": 9,
         "padding": 10,
         "pagePadding": 10,

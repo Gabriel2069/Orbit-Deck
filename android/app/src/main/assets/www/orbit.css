@@ -193,3 +193,36 @@ body.orbit-desk[data-theme="default"]:not(.e-ink).no-shadows .orbit-page .ag-row
 @media (prefers-reduced-motion: reduce) {
   body.orbit-desk[data-theme="default"]:not(.e-ink) .orbit-page .ic, body.orbit-desk[data-theme="default"]:not(.e-ink) .orbit-page .key { transition: none; }
 }
+
+/* Orbit 0.4 · final optical hierarchy: neutral graphite, vivid semantic accents,
+   static layered highlights and legible compact controls. No global theme changes. */
+body.orbit-desk[data-theme="default"]:not(.e-ink) .orbit-page .w.card[data-widget-surface="glass"]:not(.w-shortcuts,.w-quotas,.w-processes,.w-image,.w-note,.bare-html,.w-discord-bar) {
+  background-clip: padding-box;
+  border-color: rgba(235,241,250,.21);
+}
+body.orbit-desk[data-theme="default"]:not(.e-ink) .orbit-page .w-calendar[data-widget-surface="glass"] {
+  background: linear-gradient(155deg,rgba(73,78,89,calc(.85 * var(--tile-fill,1))),rgba(35,39,49,calc(.94 * var(--tile-fill,1))));
+}
+body.orbit-desk[data-theme="default"]:not(.e-ink) .orbit-page .w-pomodoro[data-widget-surface="glass"] {
+  background: radial-gradient(ellipse at 50% 0%,rgba(168,143,218,.18),transparent 75%),
+    linear-gradient(155deg,rgba(58,53,76,calc(.87 * var(--tile-fill,1))),rgba(28,27,41,calc(.94 * var(--tile-fill,1))));
+}
+body.orbit-desk[data-theme="default"]:not(.e-ink) .orbit-page .w-volume[data-widget-surface="glass"] .vb {
+  border-radius: 999px;
+}
+body.orbit-desk[data-theme="default"]:not(.e-ink) .orbit-page .w[data-widget-surface="glass"] .key:not(.k-cover):active {
+  filter: brightness(1.12);
+}
+body.orbit-desk[data-theme="default"]:not(.e-ink) .orbit-page .m-controls .ic:active {
+  filter: brightness(1.12);
+}
+body.orbit-desk[data-theme="default"]:not(.e-ink) .orbit-page .cal-d.today {
+  background: #d33b32;
+  color: #fff;
+}
+body.orbit-desk[data-theme="default"]:not(.e-ink) .orbit-page .w-title {
+  letter-spacing: .02em;
+}
+body.orbit-desk[data-theme="default"]:not(.e-ink) .ov-tile.orbit-page.on {
+  background: linear-gradient(145deg,#384452,#222a35 80%);
+}
