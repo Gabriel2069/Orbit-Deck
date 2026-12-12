@@ -260,12 +260,24 @@ internal static class MacMenuBar
     {
         static void Open(string target) => OpenUrl(target);
         var app = UpdateService.BundleDir(AppContext.BaseDirectory);
+        var power = OrbitPowerProfile.Load(configDir);
+        void SelectPower(bool eco)
+        {
+            if (power.Eco == eco) return;
+            OrbitPowerProfile.Save(configDir, eco);
+            AppRestart.Requested = true;
+            life.StopApplication();
+        }
         return
         [
             new("PhoneBox " + AppPaths.Version),
             new("Waiting for a phone…", DynamicTitle: () => PhoneTitle(ApprovalStore.LinkVia(adb.Connected))),
             MenuEntry.Separator,
             new("Open Settings", () => Open(settingsUrl), Key: ","),
+            MenuEntry.Separator,
+            new("Orbit Desk · Desk", () => SelectPower(false), Checked: () => !power.Eco),
+            new("Orbit Desk · Eco", () => SelectPower(true), Checked: () => power.Eco),
+            new("Orbit Desk · Gaming (Quit)", () => { _quitting = true; AppRestart.Requested = false; life.StopApplication(); }),
             MenuEntry.Separator,
             new("Install update", () => _ = updates.ApplyAsync(), DynamicTitle: () => "Install update " + updates.Status().Latest,
                 Visible: () => updates.Status() is { AgentUpdate: true } or { AppUpdate: true }),

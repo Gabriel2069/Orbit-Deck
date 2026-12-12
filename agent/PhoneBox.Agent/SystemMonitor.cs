@@ -30,7 +30,7 @@ public sealed record PcSnapshot(double? Cpu, double? CpuTemp, string CpuName, do
     double? CpuCoreVoltage = null, double? CpuCoresPower = null, double? SwapUsedGb = null, double? SwapTotalGb = null);
 
 /// <summary>Samples CPU, RAM, network, disk and GPU metrics once a second.</summary>
-public sealed partial class SystemMonitor(ILogger<SystemMonitor> log, ConfigStore? config = null) : BackgroundService
+public sealed partial class SystemMonitor(ILogger<SystemMonitor> log, ConfigStore? config = null, OrbitPowerProfile? power = null) : BackgroundService
 {
     // LibreHardwareMonitor's web server often takes 600 ms or more to answer on a busy machine (#442)
     private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(2) };
@@ -92,7 +92,7 @@ public sealed partial class SystemMonitor(ILogger<SystemMonitor> log, ConfigStor
 
     protected override async Task ExecuteAsync(CancellationToken ct)
     {
-        _ = Task.Run(() => GpuLoop(ct), ct);
+        if (power?.Eco != true) _ = Task.Run(() => GpuLoop(ct), ct);
         _ = Task.Run(() => CpuTempLoop(ct), ct);
 
         var (idle0, total0) = CpuTimes();
@@ -102,7 +102,7 @@ public sealed partial class SystemMonitor(ILogger<SystemMonitor> log, ConfigStor
 
         while (!ct.IsCancellationRequested)
         {
-            await Task.Delay(1000, ct);
+            await Task.Delay(power?.SampleMilliseconds(config?.Get()) ?? 1000, ct);
 
             var (idle1, total1) = CpuTimes();
             var total = total1 - total0;
@@ -351,6 +351,14 @@ public sealed partial class SystemMonitor(ILogger<SystemMonitor> log, ConfigStor
             {
                 try
                 {
+                    if (power?.TemperatureAllowed(config?.Get()) == false)
+                    {
+                        (_cpuTemp, _appleGpuTemp) = (null, null);
+                        smc?.Dispose();
+                        smc = null;
+                        await Task.Delay(5000, ct);
+                        continue;
+                    }
                     smc ??= AppleSmc.Open();
                     if (smc is null) { log.LogInformation("CPU temperature: no SMC temperature sensors on this Mac"); return; }
                     (_cpuTemp, _appleGpuTemp) = smc.Read();
@@ -361,7 +369,7 @@ public sealed partial class SystemMonitor(ILogger<SystemMonitor> log, ConfigStor
                     for (var waited = 0; ; waited += 2000)
                     {
                         await Task.Delay(2000, ct);
-                        if (waited + 2000 >= 30_000 || config is null || TempWanted(config.Get())) break;
+                        if (power?.Eco == true || waited + 2000 >= 30_000 || config is null || TempWanted(config.Get())) break;
                     }
                 }
                 catch (OperationCanceledException) { return; }
