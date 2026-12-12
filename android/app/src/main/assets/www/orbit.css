@@ -77,3 +77,84 @@ body[data-theme="default"]:not(.e-ink) :is(.ov-tile,.cal-nav,.ov-pc):focus-visib
   #dots i, .ov-tile { transition: none; }
   .ov-tile:active { transform: none; }
 }
+
+
+/* Orbit Desk 0.2: the native default theme, reworked for a compact landscape
+   display. Preserve the ivory dial, copper rest page, user accents and layout.
+   Static optical layers, no backdrop sampling or animated background. */
+body[data-theme="default"]:not(.e-ink) {
+  --text: #f8f8fb;
+  --muted: #c0c5ce;
+  --dim: #969da8;
+  --line: rgba(223,232,244,.17);
+}
+body[data-theme="default"]:not(.e-ink):not(.has-wallpaper) .page::before {
+  background:
+    radial-gradient(ellipse 90% 115% at 96% 135%, transparent 54%, rgba(158,192,214,.13) 55%, transparent 61%),
+    radial-gradient(ellipse 70% 100% at 100% 0%, rgba(82,103,150,.32), transparent 83%),
+    radial-gradient(ellipse 65% 110% at 0% 100%, rgba(53,90,101,.32), transparent 80%),
+    linear-gradient(145deg,#0a0d15,#17212c 72%,#263439);
+}
+body[data-theme="default"]:not(.e-ink):not(.has-wallpaper) .orbit-rest::before {
+  background:
+    radial-gradient(ellipse 104% 75% at 50% 144%, #55372e 50%, rgba(216,154,119,.68) 64%, rgba(156,113,110,.18) 66%, transparent 77%),
+    radial-gradient(ellipse 65% 85% at 50% 105%,rgba(108,72,80,.30),transparent 78%),
+    linear-gradient(155deg,#0a0b10,#191d25 75%,#1a181e);
+}
+body[data-theme="default"]:not(.e-ink) .page .w.card[data-widget-surface="glass"]:not(.w-shortcuts,.w-quotas,.w-processes,.w-image,.w-note,.bare-html,.w-discord-bar) {
+  background: linear-gradient(145deg,rgba(255,255,255,calc(.13 * var(--tile-fill,1))),transparent 48%), rgba(35,42,55,calc(.82 * var(--tile-fill,1)));
+  border-color: rgba(235,241,250,.25);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.17), 0 5px 14px -8px rgba(0,0,0,.6);
+}
+body[data-theme="default"]:not(.e-ink) .page .w.card[data-widget-surface="glass"][data-widget-shadow="false"] { box-shadow: none; }
+body[data-theme="default"]:not(.e-ink) .w-title,
+body[data-theme="default"]:not(.e-ink) .t-label {
+  text-transform: none;
+  letter-spacing: .005em;
+  font-weight: 600;
+}
+body[data-theme="default"]:not(.e-ink) .analog .face { fill: #e9e9e1; stroke: #b8bbb3; stroke-width: 1.2; }
+body[data-theme="default"]:not(.e-ink) .analog .tk { stroke: #7d847f; }
+body[data-theme="default"]:not(.e-ink) .analog .tk.b { stroke: #26302e; }
+body[data-theme="default"]:not(.e-ink) .analog .sh { stroke: #a9523d; }
+body[data-theme="default"]:not(.e-ink) .analog text { fill: #202b2b; }
+body[data-theme="default"]:not(.e-ink) .clock { font-weight: 500; letter-spacing: -.04em; }
+body[data-theme="default"]:not(.e-ink) .clock .colon { opacity: .90; }
+body[data-theme="default"]:not(.e-ink) .clock .colon.dim { opacity: .36; }
+body[data-theme="default"]:not(.e-ink) .orbit-rest .clock { font-weight: 500; letter-spacing: -.045em; }
+body[data-theme="default"]:not(.e-ink) .orbit-rest .date { color: #e1d4ce; letter-spacing: .01em; margin-top: .4em; }
+body[data-theme="default"]:not(.e-ink) .cal-d.today { background: #c83129; color: #fff; }
+body[data-theme="default"]:not(.e-ink) .cal-month { font-weight: 700; }
+body[data-theme="default"]:not(.e-ink) .cal-month.away { color: #ffb2ab; }
+body[data-theme="default"]:not(.e-ink) .fc-t { color: #d6e0eb; }
+body[data-theme="default"]:not(.e-ink) .fc-v { font-weight: 600; }
+body[data-theme="default"]:not(.e-ink) .wx-temp { letter-spacing: -.05em; }
+body[data-theme="default"]:not(.e-ink) .m-app { text-transform: none; letter-spacing: 0; }
+body[data-theme="default"]:not(.e-ink) .m-title { font-weight: 650; letter-spacing: -.025em; }
+body[data-theme="default"]:not(.e-ink) .art-wrap { border-radius: 12px; border-radius: clamp(9px,5cqh,15px); }
+body[data-theme="default"]:not(.e-ink) .w-media .ic.play { background: #f7f8fb; color: #151822; }
+body[data-theme="default"]:not(.e-ink) .w-media .bar::before { background: rgba(255,255,255,.19); }
+body[data-theme="default"]:not(.e-ink) .vb { background: rgba(255,255,255,.15); }
+body[data-theme="default"]:not(.e-ink) .vb-v { font-weight: 600; }
+body[data-theme="default"]:not(.e-ink) .w[data-widget-surface="glass"] .key:not(.k-cover) {
+  border-radius: 18px;
+  background: linear-gradient(150deg,rgba(255,255,255,.13),rgba(255,255,255,.04));
+}
+body[data-theme="default"]:not(.e-ink) .w[data-widget-surface="glass"] .key.toggle.on:not(.k-cover) {
+  background: rgba(77,145,234,.30);
+}
+body[data-theme="default"]:not(.e-ink) .key .k-label { font-weight: 600; letter-spacing: -.01em; }
+body[data-theme="default"]:not(.e-ink) .ag-day { text-transform: none; letter-spacing: .01em; }
+body[data-theme="default"]:not(.e-ink) .ag-row { border-radius: 10px; }
+body[data-theme="default"]:not(.e-ink) .ag-big-t { letter-spacing: -.025em; }
+body[data-theme="default"]:not(.e-ink) .t-val b,
+body[data-theme="default"]:not(.e-ink) .g-val,
+body[data-theme="default"]:not(.e-ink) .q-pct { font-weight: 600; letter-spacing: -.035em; }
+body[data-theme="default"]:not(.e-ink) .w-stat .t-val,
+body[data-theme="default"]:not(.e-ink) .w-stat .t-sub { text-shadow: none; }
+body[data-theme="default"]:not(.e-ink) #dots:not(.pagebar) {
+  border-radius: 999px;
+  background: rgba(23,29,38,.82);
+  border-color: rgba(255,255,255,.11);
+}
+body[data-theme="default"]:not(.e-ink) #dots i.on { background: #fff; }
