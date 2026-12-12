@@ -1,0 +1,33 @@
+name: Orbit localization repair
+on:
+  push:
+    branches: [orbit/liquid-glass-v05]
+permissions:
+  contents: read
+jobs:
+  localization:
+    name: Orbit localization and settings regression
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - name: Prove translation-only repair
+        run: |
+          python3 - <<'PY'
+          import subprocess
+          base = 'b0153606851138cb61a472518146ab8749967e11'
+          allowed = {'agent/PhoneBox.Agent/settings.html','android/app/src/main/assets/www/locale-zz-colorscheme.js','.github/workflows/orbit-localization-check.yml'}
+          files = set(subprocess.check_output(['git','diff','--name-only',base,'HEAD'],text=True).splitlines())
+          assert files == allowed, files
+          PY
+          python3 tools/check-release.py
+          python3 tools/test-winget-manifests.py
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+      - name: Recheck localization and editor contracts, plus Orbit theme
+        working-directory: tools/ui-tests
+        run: npx playwright test 'i18n.*\.spec\.js|.*settings.*\.spec\.js|appearance\.spec\.js|theme-orbit-midnight\.spec\.js' --workers=4
+        env:
+          CI: '1'
