@@ -1,0 +1,42 @@
+/* Orbit Desk. Matte dial, brushed light and optically quiet surfaces for a small LCD. */
+body[data-theme="default"]:not(.e-ink) {
+  --orbit-tint: #aaced0;
+  --text: #f3f4f5;
+  --muted: #bcc5cd;
+  --line: rgba(223, 232, 244, .15);
+}
+body[data-theme="default"]:not(.e-ink):not(.has-wallpaper) .page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 86% 124% at 90% 132%, transparent 55%, rgba(155,192,205,.10) 56%, transparent 60%),
+    radial-gradient(ellipse 115% 130% at 95% 140%, transparent 58%, rgba(129,160,178,.16) 60%, transparent 64%),
+    linear-gradient(134deg,#0c1016 8%,#111922 60%,#253339);
+}
+body[data-theme="default"]:not(.e-ink):not(.has-wallpaper) .orbit-rest::before {
+  background:
+    radial-gradient(ellipse 104% 85% at 50% 140%,#2f2326 50%,rgba(215,155,124,.65) 64%,rgba(121,104,112,.12) 66%,transparent 78%),
+    linear-gradient(155deg,#101117,#1d2028 70%,#17171c);
+}
+body[data-theme="default"]:not(.e-ink) .page .w.card[data-widget-surface="glass"]:not(.w-shortcuts,.w-quotas,.w-processes,.w-image,.w-note,.bare-html,.w-discord-bar) {
+  background: linear-gradient(140deg,rgba(66,75,87,.78),rgba(27,33,43,.94) 78%);
+  border-color: rgba(209,221,236,.19);
+  box-shadow: inset 0 1px rgba(255,255,255,.08);
+}
+body[data-theme="default"]:not(.e-ink) .analog .face { fill: #e2e5dc; stroke: #acb1a8; }
+body[data-theme="default"]:not(.e-ink) .analog .tk { stroke: #91978e; }
+body[data-theme="default"]:not(.e-ink) .analog .tk.b,
+body[data-theme="default"]:not(.e-ink) .analog .hh { stroke: #273232; }
+body[data-theme="default"]:not(.e-ink) .analog .mh { stroke: #485751; }
+body[data-theme="default"]:not(.e-ink) .analog text { fill: #253030; font-weight: 650; }
+body[data-theme="default"]:not(.e-ink) .analog .hub { fill: #a9523d; }
+.orbit-rest .clock { font-variant-numeric: tabular-nums; letter-spacing: -.055em; font-weight: 550; }
+body[data-theme="default"]:not(.e-ink) .orbit-rest .mm { color: var(--orbit-tint,#ffbb99); }
+.orbit-rest .date { letter-spacing: .045em; }
+body[data-theme="default"]:not(.e-ink) #overview {
+  background: linear-gradient(145deg,#171e28,#0c1016);
+}
+body[data-theme="default"]:not(.e-ink) .ov-tile { border-radius: 18px; }
+body[data-theme="default"]:not(.e-ink) #dots i.on { background: #d8e4e1; }

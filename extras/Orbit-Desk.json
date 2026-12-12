@@ -1,0 +1,389 @@
+{
+  "phonebox": "pages",
+  "version": 1,
+  "pages": [
+    {
+      "title": "Hoje",
+      "icon": "◉",
+      "appearance": {
+        "style": "flat",
+        "font": "sans",
+        "fontScale": 100,
+        "radius": 20,
+        "gap": 9,
+        "padding": 10,
+        "pagePadding": 10,
+        "border": false,
+        "shadow": false,
+        "elementColor": "#AACED0",
+        "sliderColor": "#AACED0"
+      },
+      "widgets": [
+        {
+          "type": "analog",
+          "x": 0,
+          "y": 0,
+          "w": 6,
+          "h": 6,
+          "options": {
+            "numbers": true,
+            "seconds": false
+          },
+          "id": "orbit-day-1"
+        },
+        {
+          "type": "calendar",
+          "x": 6,
+          "y": 0,
+          "w": 6,
+          "h": 3,
+          "id": "orbit-day-2"
+        },
+        {
+          "type": "forecast",
+          "x": 6,
+          "y": 3,
+          "w": 6,
+          "h": 3,
+          "options": {
+            "mode": "hourly"
+          },
+          "id": "orbit-day-3"
+        }
+      ],
+      "id": "orbit-day",
+      "enabled": true
+    },
+    {
+      "title": "StandBy",
+      "icon": "◷",
+      "appearance": {
+        "style": "borderless",
+        "font": "sans",
+        "fontScale": 100,
+        "radius": 0,
+        "gap": 0,
+        "padding": 6,
+        "pagePadding": 12,
+        "border": false,
+        "shadow": false,
+        "elementColor": "#FFBB99",
+        "sliderColor": "#FFBB99"
+      },
+      "widgets": [
+        {
+          "type": "clock",
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 6,
+          "options": {
+            "status": false,
+            "weather": false,
+            "date": true,
+            "align": "center"
+          },
+          "id": "orbit-rest-1"
+        }
+      ],
+      "id": "orbit-rest",
+      "enabled": true
+    },
+    {
+      "title": "Central de controle",
+      "icon": "◫",
+      "appearance": {
+        "style": "glass",
+        "font": "sans",
+        "fontScale": 100,
+        "radius": 20,
+        "gap": 9,
+        "padding": 10,
+        "pagePadding": 10,
+        "elementColor": "#A7C9F6",
+        "sliderColor": "#A7C9F6"
+      },
+      "widgets": [
+        {
+          "type": "media",
+          "x": 0,
+          "y": 0,
+          "w": 7,
+          "h": 4,
+          "options": {
+            "align": "start",
+            "volume": false
+          },
+          "id": "orbit-control-1"
+        },
+        {
+          "type": "volume",
+          "x": 7,
+          "y": 0,
+          "w": 2,
+          "h": 4,
+          "id": "orbit-control-2"
+        },
+        {
+          "type": "battery",
+          "x": 9,
+          "y": 0,
+          "w": 3,
+          "h": 4,
+          "id": "orbit-control-3"
+        },
+        {
+          "type": "shortcuts",
+          "x": 0,
+          "y": 4,
+          "w": 12,
+          "h": 2,
+          "options": {
+            "columns": 4
+          },
+          "id": "orbit-control-4"
+        }
+      ],
+      "id": "orbit-control",
+      "enabled": true
+    },
+    {
+      "title": "Foco",
+      "icon": "◐",
+      "appearance": {
+        "style": "glass",
+        "font": "sans",
+        "fontScale": 100,
+        "radius": 20,
+        "gap": 9,
+        "padding": 10,
+        "pagePadding": 10,
+        "elementColor": "#BDACDD",
+        "sliderColor": "#BDACDD"
+      },
+      "widgets": [
+        {
+          "type": "pomodoro",
+          "x": 0,
+          "y": 0,
+          "w": 5,
+          "h": 6,
+          "options": {
+            "focus": 25,
+            "break": 5,
+            "longEvery": 4,
+            "longBreak": 15,
+            "sound": false
+          },
+          "id": "orbit-focus-1"
+        },
+        {
+          "type": "nextup",
+          "x": 5,
+          "y": 0,
+          "w": 7,
+          "h": 2,
+          "options": {
+            "title": "Próximo compromisso"
+          },
+          "id": "orbit-focus-2"
+        },
+        {
+          "type": "agenda",
+          "x": 5,
+          "y": 2,
+          "w": 7,
+          "h": 4,
+          "options": {
+            "title": "Hoje e amanhã",
+            "days": 2,
+            "location": false
+          },
+          "id": "orbit-focus-3"
+        }
+      ],
+      "id": "orbit-focus",
+      "enabled": true
+    },
+    {
+      "title": "Mac",
+      "icon": "▥",
+      "appearance": {
+        "style": "glass",
+        "font": "sans",
+        "fontScale": 100,
+        "radius": 20,
+        "gap": 9,
+        "padding": 10,
+        "pagePadding": 10,
+        "elementColor": "#9ED2BB",
+        "sliderColor": "#9ED2BB"
+      },
+      "widgets": [
+        {
+          "type": "chart",
+          "x": 0,
+          "y": 0,
+          "w": 6,
+          "h": 4,
+          "options": {
+            "metrics": [
+              "cpu"
+            ]
+          },
+          "id": "orbit-mac-1"
+        },
+        {
+          "type": "chart",
+          "x": 6,
+          "y": 0,
+          "w": 6,
+          "h": 4,
+          "options": {
+            "metrics": [
+              "down",
+              "up"
+            ]
+          },
+          "id": "orbit-mac-2"
+        },
+        {
+          "type": "stat",
+          "x": 0,
+          "y": 4,
+          "w": 4,
+          "h": 2,
+          "options": {
+            "metric": "cpu"
+          },
+          "id": "orbit-mac-3"
+        },
+        {
+          "type": "stat",
+          "x": 4,
+          "y": 4,
+          "w": 4,
+          "h": 2,
+          "options": {
+            "metric": "ram"
+          },
+          "id": "orbit-mac-4"
+        },
+        {
+          "type": "stat",
+          "x": 8,
+          "y": 4,
+          "w": 4,
+          "h": 2,
+          "options": {
+            "metric": "net"
+          },
+          "id": "orbit-mac-5"
+        }
+      ],
+      "id": "orbit-mac",
+      "enabled": true
+    },
+    {
+      "title": "Impressão 3D",
+      "icon": "▧",
+      "appearance": {
+        "style": "glass",
+        "font": "sans",
+        "fontScale": 100,
+        "radius": 20,
+        "gap": 9,
+        "padding": 10,
+        "pagePadding": 10,
+        "elementColor": "#EABD92",
+        "sliderColor": "#EABD92"
+      },
+      "widgets": [
+        {
+          "type": "bambu",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 6,
+          "options": {
+            "printer": "",
+            "file": true,
+            "temps": true
+          },
+          "id": "orbit-print-1"
+        },
+        {
+          "type": "clock",
+          "x": 8,
+          "y": 0,
+          "w": 4,
+          "h": 3,
+          "options": {
+            "status": false,
+            "weather": false,
+            "date": true,
+            "align": "center"
+          },
+          "id": "orbit-print-2"
+        },
+        {
+          "type": "chargecare",
+          "x": 8,
+          "y": 3,
+          "w": 4,
+          "h": 3,
+          "id": "orbit-print-3"
+        }
+      ],
+      "id": "orbit-print",
+      "enabled": true
+    },
+    {
+      "title": "Desenvolvimento",
+      "icon": "⌘",
+      "appearance": {
+        "style": "glass",
+        "font": "sans",
+        "fontScale": 100,
+        "radius": 20,
+        "gap": 9,
+        "padding": 10,
+        "pagePadding": 10,
+        "elementColor": "#B4BFF0",
+        "sliderColor": "#B4BFF0"
+      },
+      "widgets": [
+        {
+          "type": "sessions",
+          "x": 0,
+          "y": 0,
+          "w": 7,
+          "h": 6,
+          "options": {
+            "layout": "list"
+          },
+          "id": "orbit-dev-1"
+        },
+        {
+          "type": "quotas",
+          "x": 7,
+          "y": 0,
+          "w": 5,
+          "h": 6,
+          "options": {
+            "providers": [
+              "codex",
+              "claude"
+            ],
+            "sessionDetails": false,
+            "rotate": false,
+            "pageSize": 2
+          },
+          "id": "orbit-dev-2"
+        }
+      ],
+      "id": "orbit-dev",
+      "enabled": true
+    }
+  ]
+}

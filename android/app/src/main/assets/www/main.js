@@ -96,14 +96,10 @@ export const PREVIEW = new URLSearchParams(location.search).has('preview') && wi
 
 /** Used until the agent has sent its settings once (first start without a connection). */
 export const FALLBACK_PAGES = [{
-  id: 'home', title: 'Home', icon: '🏠', enabled: true, widgets: [
-    { id: 'clock', type: 'clock', x: 0, y: 0, w: 6, h: 4, options: {} },
-    { id: 'media', type: 'media', x: 6, y: 0, w: 6, h: 4, options: {} },
-    { id: 'cpu', type: 'stat', x: 0, y: 4, w: 3, h: 2, options: { metric: 'cpu' } },
-    { id: 'gpu', type: 'stat', x: 3, y: 4, w: 3, h: 2, options: { metric: 'gpu' } },
-    { id: 'ram', type: 'stat', x: 6, y: 4, w: 3, h: 2, options: { metric: 'ram' } },
-    { id: 'net', type: 'stat', x: 9, y: 4, w: 3, h: 2, options: { metric: 'net' } },
-  ],
+  id: 'orbit-rest', title: 'Repouso', icon: '◷', enabled: true,
+  appearance: { style: 'borderless', elementColor: '#FFBB99' },
+  widgets: [{ id: 'orbit-clock', type: 'clock', x: 0, y: 0, w: 12, h: 6,
+    options: { status: false, weather: false, date: true, align: 'center' } }],
 }];
 
 export const DEFAULT_CFG = {
@@ -2536,6 +2532,8 @@ export function buildLayout() {
       mounted.push({ pi, def: inst.needs ? { ...def, needs: inst.needs, always: inst.always ?? def.always } : def, inst, ctx, dirty: true });
     }
     const sec = h('section', 'page', grid);
+    if (pageAppearance.elementColor) sec.style.setProperty('--orbit-tint', pageAppearance.elementColor);
+    sec.classList.toggle('orbit-rest', p.widgets.length === 1 && p.widgets[0].type === 'clock');
     // a page with a glass widget draws the glass mesh behind it (appearance.css); the other pages keep their background
     sec.classList.toggle('has-glass', glass);
     // a page's own picture (photo background "A picture for this page"): drawn once, dimmed, over the wallpaper.

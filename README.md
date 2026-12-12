@@ -1,3 +1,15 @@
+# Orbit Desk · edição para Galaxy A10s
+
+Painel de mesa em português para usar com o Mac. A página Hoje combina um mostrador marfim com calendário e previsão. Em repouso, os minutos em cobre acompanham uma linha de horizonte. As outras páginas reúnem os controles de mídia, foco, atividade do Mac, impressão 3D e desenvolvimento.
+
+![Quatro páginas renderizadas no painel com dados de demonstração](docs/orbit-desk.jpg)
+
+**Instalação.** O visual completo está nos recursos do aplicativo Android desta cópia. Com JDK 17 e Android SDK 35, entre em `android` e execute `./gradlew assembleDebug`. O instalador é `app/build/outputs/apk/debug/app-debug.apk`. Se usar a compilação do GitHub, procure o artefato `phonebox-apk` na execução concluída do workflow `build`. Para instalar via USB em um aparelho autorizado, use `adb install -r app-debug.apk` a partir da pasta do APK. Uma instalação anterior assinada com outra chave pode impedir a atualização.
+
+**Configuração no Mac.** Uma instalação nova do agente macOS desta cópia já recebe as sete páginas. Em um agente configurado, abra o editor de páginas, importe [Orbit-Desk.json](extras/Orbit-Desk.json), escolha acrescentar ou substituir e salve. Selecione o tema padrão escuro. O JSON também funciona no PhoneBox original, com os acabamentos disponíveis naquela versão. Configure a cidade para a previsão, as fontes de agenda e a impressora Bambu no agente para exibir os dados reais.
+
+---
+
 <p align="center"><img src="agent/PhoneBox.Agent/phonebox.ico" width="72" alt="PhoneBox icon"></p>
 
 <h1 align="center">PhoneBox</h1>
