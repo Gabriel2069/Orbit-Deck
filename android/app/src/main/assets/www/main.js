@@ -96,10 +96,14 @@ export const PREVIEW = new URLSearchParams(location.search).has('preview') && wi
 
 /** Used until the agent has sent its settings once (first start without a connection). */
 export const FALLBACK_PAGES = [{
-  id: 'orbit-rest', title: 'Repouso', icon: '◷', enabled: true,
-  appearance: { style: 'borderless', elementColor: '#FFBB99' },
-  widgets: [{ id: 'orbit-clock', type: 'clock', x: 0, y: 0, w: 12, h: 6,
-    options: { status: false, weather: false, date: true, align: 'center' } }],
+  id: 'home', title: 'Home', icon: '🏠', enabled: true, widgets: [
+    { id: 'clock', type: 'clock', x: 0, y: 0, w: 6, h: 4, options: {} },
+    { id: 'media', type: 'media', x: 6, y: 0, w: 6, h: 4, options: {} },
+    { id: 'cpu', type: 'stat', x: 0, y: 4, w: 3, h: 2, options: { metric: 'cpu' } },
+    { id: 'gpu', type: 'stat', x: 3, y: 4, w: 3, h: 2, options: { metric: 'gpu' } },
+    { id: 'ram', type: 'stat', x: 6, y: 4, w: 3, h: 2, options: { metric: 'ram' } },
+    { id: 'net', type: 'stat', x: 9, y: 4, w: 3, h: 2, options: { metric: 'net' } },
+  ],
 }];
 
 export const DEFAULT_CFG = {
@@ -2475,6 +2479,11 @@ function pageLayout(page, viewport, designed) {
   return { cols: viewport.cols, rows: packed.rows, at: (w) => packed.pos.get(w) };
 }
 
+// Orbit appearance applies only to the imported Orbit kit, not arbitrary PhoneBox layouts.
+const orbitPage = (p) => /^orbit-(day|rest|control|focus|mac|print|dev)$/.test(p.id || '') ||
+  (p.widgets || []).some(w => /^orbit-(day|rest|control|focus|mac|print|dev)-\d+$/.test(w.id || '')) ||
+  ({Hoje:'#AACED0', StandBy:'#FFBB99', 'Central de controle':'#A7C9F6', Foco:'#BDACDD', Mac:'#9ED2BB', 'Impressão 3D':'#EABD92', Desenvolvimento:'#B4BFF0'}[p.title] === String(p.appearance?.elementColor || '').toUpperCase());
+
 export function buildLayout() {
   const theme = applyTheme();
   const enabled = (cfg.pages || []).filter((p) => p.enabled !== false && Array.isArray(p.widgets));
@@ -2496,6 +2505,7 @@ export function buildLayout() {
   lastHour12 = h12;
   const prevId = pages[curPage]?.id;
   pages = next;
+  document.body.classList.toggle('orbit-desk', pages.some(orbitPage));
   for (const m of mounted) { try { m.inst.destroy?.(); } catch (_) {} }
   mounted = [];
   closeSheet();
@@ -2533,7 +2543,8 @@ export function buildLayout() {
     }
     const sec = h('section', 'page', grid);
     if (pageAppearance.elementColor) sec.style.setProperty('--orbit-tint', pageAppearance.elementColor);
-    sec.classList.toggle('orbit-rest', p.widgets.length === 1 && p.widgets[0].type === 'clock');
+    sec.classList.toggle('orbit-page', orbitPage(p));
+    sec.classList.toggle('orbit-rest', orbitPage(p) && p.widgets.length === 1 && p.widgets[0].type === 'clock');
     // a page with a glass widget draws the glass mesh behind it (appearance.css); the other pages keep their background
     sec.classList.toggle('has-glass', glass);
     // a page's own picture (photo background "A picture for this page"): drawn once, dimmed, over the wallpaper.
@@ -3344,6 +3355,7 @@ export function openOverview() {
     map.style.gridTemplateColumns = `repeat(${g.cols}, 1fr)`;
     map.style.gridTemplateRows = `repeat(${g.rows}, 1fr)`;
     const t = h('button', 'ov-tile' + (i === curPage ? ' on' : ''), map, h('div', 'ov-name', h('b', null, `${i + 1}`), rich(` ${p.icon || ''} ${p.title}`)));
+    t.classList.toggle('orbit-page', orbitPage(p));
     const tint = PhoneBoxAppearance.resolve(cfg.display?.appearance, p.appearance).elementColor;
     if (tint) t.style.setProperty('--orbit-tint', tint);
     t.setAttribute('aria-current', i === curPage ? 'page' : 'false');
