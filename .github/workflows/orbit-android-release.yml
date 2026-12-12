@@ -10,18 +10,63 @@ on:
         description: 'Android versionCode (e.g. 77; must increase)'
         required: true
         type: string
+      approved_run:
+        description: 'Successful build run for identical source (optional; blank runs full CI)'
+        required: false
+        type: string
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: orbit-android-release
   cancel-in-progress: false
 jobs:
   checks:
-    if: github.repository == 'Gabriel2069/phonebox' && github.ref == 'refs/heads/main'
+    if: github.repository == 'Gabriel2069/phonebox' && github.ref == 'refs/heads/main' && inputs.approved_run == ''
     uses: ./.github/workflows/build.yml
+  reuse:
+    if: github.repository == 'Gabriel2069/phonebox' && github.ref == 'refs/heads/main' && inputs.approved_run != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - name: Require successful CI and identical tested source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APPROVED_RUN: ${{ inputs.approved_run }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, re, subprocess
+          run_id = os.environ['APPROVED_RUN']
+          repo = os.environ['GITHUB_REPOSITORY']
+          if not re.fullmatch(r'[0-9]+', run_id):
+              raise SystemExit('Invalid run ID')
+          def api(path):
+              return json.loads(subprocess.check_output(['gh', 'api', path], text=True))
+          run = api(f'repos/{repo}/actions/runs/{run_id}')
+          if (run['status'], run['conclusion'], run['path']) != ('completed', 'success', '.github/workflows/build.yml'):
+              raise SystemExit('An approved build.yml run is required')
+          if run['event'] not in ('pull_request', 'push', 'workflow_dispatch'):
+              raise SystemExit('Unexpected CI event')
+          if run.get('head_repository', {}).get('full_name') != repo:
+              raise SystemExit('CI must originate in this repository')
+          tested = run['head_sha']
+          if not re.fullmatch(r'[0-9a-f]{40}', tested):
+              raise SystemExit('Invalid tested revision')
+          subprocess.run(['git', 'merge-base', '--is-ancestor', tested, os.environ['GITHUB_SHA']], check=True)
+          subprocess.run(['git', 'diff', '--exit-code', tested, os.environ['GITHUB_SHA'], '--', '.', ':(exclude).github/workflows/orbit-android-release.yml'], check=True)
+          jobs = api(f'repos/{repo}/actions/runs/{run_id}/jobs?filter=latest&per_page=100')
+          required = {'Android panel (APK)', 'UI tests (panel and settings in a browser)', 'Agent (osx-arm64)', 'Release metadata', 'Artifact transfer contract / upload', 'Artifact transfer contract / download'}
+          passed = {j['name'] for j in jobs['jobs'] if j['status'] == 'completed' and j['conclusion'] == 'success'}
+          if not required <= passed:
+              raise SystemExit('Required successful jobs missing: ' + str(required - passed))
+          print('Reusing approved CI', run_id, tested, '; all application source is identical')
+          PY
   build:
-    needs: checks
-    if: github.repository == 'Gabriel2069/phonebox' && github.ref == 'refs/heads/main'
+    needs: [checks, reuse]
+    if: ${{ always() && !cancelled() && github.repository == 'Gabriel2069/phonebox' && github.ref == 'refs/heads/main' && ((needs.checks.result == 'success' && needs.reuse.result == 'skipped') || (needs.checks.result == 'skipped' && needs.reuse.result == 'success')) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -96,7 +141,8 @@ jobs:
           path: dist/
           if-no-files-found: error
   mac:
-    needs: [checks, build]
+    needs: [checks, reuse]
+    if: ${{ always() && !cancelled() && github.repository == 'Gabriel2069/phonebox' && github.ref == 'refs/heads/main' && ((needs.checks.result == 'success' && needs.reuse.result == 'skipped') || (needs.checks.result == 'skipped' && needs.reuse.result == 'success')) }}
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -108,6 +154,7 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
+          [[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || exit 2
           dotnet publish agent/PhoneBox.Agent -c Release -f net10.0 -r osx-arm64 --self-contained true -p:PublishSingleFile=true -p:Version="$VERSION" -o out --nologo
           tools/make-macos-dmg.sh app out "$VERSION" "$RUNNER_TEMP/PhoneBox.app"
       - name: Sign standalone agent
