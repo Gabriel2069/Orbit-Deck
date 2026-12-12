@@ -97,6 +97,8 @@ builder.Logging.AddSimpleConsole(o => { o.SingleLine = true; o.TimestampFormat =
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase);
 
 builder.Services.AddSingleton(configStore);
+// Local Mac menu selection; other platforms retain the upstream monitoring policy.
+builder.Services.AddSingleton(OperatingSystem.IsMacOS() ? OrbitPowerProfile.Load(configDir) : new OrbitPowerProfile(false));
 builder.Services.AddSingleton(endpoint);
 builder.Services.AddSingleton(usb);
 builder.Services.AddSingleton<AudioControl>();

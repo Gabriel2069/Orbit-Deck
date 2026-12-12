@@ -23,7 +23,7 @@ public sealed record KillResult(int Killed, int Failed, string? Error);
 /// Groups processes by name and measures their CPU (%) and memory use. Sampling only runs
 /// while the phone is actually asking for the list, to avoid needless load.
 /// </summary>
-public sealed class ProcessMonitor(ILogger<ProcessMonitor> log, SessionMonitor sessions) : BackgroundService
+public sealed class ProcessMonitor(ILogger<ProcessMonitor> log, SessionMonitor sessions, OrbitPowerProfile? power = null) : BackgroundService
 {
     // Processes Windows needs, or whose termination would break the user session.
 #if !WINDOWS
@@ -74,7 +74,7 @@ public sealed class ProcessMonitor(ILogger<ProcessMonitor> log, SessionMonitor s
                     Sample();
                 }
                 catch (Exception ex) { log.LogDebug("process sampling: {Msg}", ex.Message); }
-                await Task.Delay(2000, ct);
+                await Task.Delay(power?.ProcessMilliseconds ?? 2000, ct);
             }
             else
             {
@@ -86,7 +86,7 @@ public sealed class ProcessMonitor(ILogger<ProcessMonitor> log, SessionMonitor s
                     _groups = [];
                     _args.Clear();
                 }
-                await Task.Delay(250, ct); // wake up quickly once requests arrive
+                await Task.Delay(power?.Eco == true ? 1000 : 250, ct); // Eco trades wake latency for fewer checks
             }
         }
     }

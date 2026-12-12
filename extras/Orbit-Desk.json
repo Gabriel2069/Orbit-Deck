@@ -6,17 +6,17 @@
       "title": "Hoje",
       "icon": "◉",
       "appearance": {
-        "style": "flat",
+        "style": "glass",
         "font": "sans",
         "fontScale": 100,
-        "radius": 20,
+        "radius": 24,
         "gap": 9,
         "padding": 10,
         "pagePadding": 10,
-        "border": false,
+        "border": true,
         "shadow": false,
-        "elementColor": "#AACED0",
-        "sliderColor": "#AACED0"
+        "elementColor": "#A7C9F6",
+        "sliderColor": "#A7C9F6"
       },
       "widgets": [
         {
@@ -29,7 +29,12 @@
             "numbers": true,
             "seconds": false
           },
-          "id": "orbit-day-1"
+          "id": "orbit-day-1",
+          "appearance": {
+            "style": "flat",
+            "border": false,
+            "shadow": false
+          }
         },
         {
           "type": "calendar",
@@ -96,7 +101,7 @@
         "style": "glass",
         "font": "sans",
         "fontScale": 100,
-        "radius": 20,
+        "radius": 24,
         "gap": 9,
         "padding": 10,
         "pagePadding": 10,
@@ -154,7 +159,7 @@
         "style": "glass",
         "font": "sans",
         "fontScale": 100,
-        "radius": 20,
+        "radius": 24,
         "gap": 9,
         "padding": 10,
         "pagePadding": 10,
@@ -212,12 +217,12 @@
         "style": "glass",
         "font": "sans",
         "fontScale": 100,
-        "radius": 20,
+        "radius": 24,
         "gap": 9,
         "padding": 10,
         "pagePadding": 10,
-        "elementColor": "#9ED2BB",
-        "sliderColor": "#9ED2BB"
+        "elementColor": "#9DBBF0",
+        "sliderColor": "#9DBBF0"
       },
       "widgets": [
         {
@@ -291,12 +296,12 @@
         "style": "glass",
         "font": "sans",
         "fontScale": 100,
-        "radius": 20,
+        "radius": 24,
         "gap": 9,
         "padding": 10,
         "pagePadding": 10,
-        "elementColor": "#EABD92",
-        "sliderColor": "#EABD92"
+        "elementColor": "#96B9E8",
+        "sliderColor": "#96B9E8"
       },
       "widgets": [
         {
@@ -345,7 +350,7 @@
         "style": "glass",
         "font": "sans",
         "fontScale": 100,
-        "radius": 20,
+        "radius": 24,
         "gap": 9,
         "padding": 10,
         "pagePadding": 10,
