@@ -31,17 +31,17 @@ case "$mode" in
       exit 1
     fi
     cp "$src/PhoneBoxAgent" "$app/Contents/MacOS/PhoneBoxAgent"
-    icon="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/packaging/macos/PhoneBox.icns"
-    [ -f "$icon" ] || { echo "the app icon is missing: $icon (made by tools/make-macos-icon.swift)" >&2; exit 1; }
-    cp "$icon" "$app/Contents/Resources/PhoneBox.icns"
+    brand_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+    swift "$brand_root/tools/make-macos-icon.swift" "$app/Contents/Resources/PhoneBox.icns"
+    cp "$brand_root/packaging/macos/OrbitMenu.pdf" "$app/Contents/Resources/OrbitMenu.pdf"
     find "$src" -maxdepth 1 -type f ! -name PhoneBoxAgent ! -name '*.pdb' -exec cp {} "$app/Contents/Resources/" \;
     [ -x "$app/Contents/MacOS/PhoneBoxAgent" ] || { echo "copying the agent into the app failed" >&2; exit 1; }
     cat > "$app/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>CFBundleName</key><string>PhoneBox</string>
-  <key>CFBundleDisplayName</key><string>PhoneBox</string>
+  <key>CFBundleName</key><string>Orbit Deck</string>
+  <key>CFBundleDisplayName</key><string>Orbit Deck</string>
   <key>CFBundleIdentifier</key><string>net.oxog.phonebox.agent</string>
   <key>CFBundleExecutable</key><string>PhoneBoxAgent</string>
   <key>CFBundleIconFile</key><string>PhoneBox</string>
@@ -68,7 +68,7 @@ EOF
     kb="$(du -sk "$stage" | cut -f1)"
     mb=$(( kb / 1024 * 14 / 10 + 24 ))
     rm -f "$dmg"
-    hdiutil create -volname "PhoneBox $version" -srcfolder "$stage" -fs HFS+ -size "${mb}m" -format UDZO "$dmg" >/dev/null
+    hdiutil create -volname "Orbit Deck $version" -srcfolder "$stage" -fs HFS+ -size "${mb}m" -format UDZO "$dmg" >/dev/null
     ;;
   *) usage ;;
 esac

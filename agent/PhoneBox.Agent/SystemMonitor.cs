@@ -102,7 +102,16 @@ public sealed partial class SystemMonitor(ILogger<SystemMonitor> log, ConfigStor
 
         while (!ct.IsCancellationRequested)
         {
-            await Task.Delay(power?.SampleMilliseconds(config?.Get()) ?? 1000, ct);
+            // Check demand/rules between idle samples, so reconnecting or enabling a rule does not wait 15 s.
+            var waitStarted = Stopwatch.GetTimestamp();
+            int interval;
+            do
+            {
+                interval = power?.SampleMilliseconds(config?.Get(), PanelReading || tick == 0) ?? 1000;
+                var remaining = interval - (int)Stopwatch.GetElapsedTime(waitStarted).TotalMilliseconds;
+                if (remaining <= 0) break;
+                await Task.Delay(Math.Min(remaining, 1000), ct);
+            } while (!ct.IsCancellationRequested);
 
             var (idle1, total1) = CpuTimes();
             var total = total1 - total0;
@@ -118,6 +127,7 @@ public sealed partial class SystemMonitor(ILogger<SystemMonitor> log, ConfigStor
             const double Gb = 1024d * 1024 * 1024;
             var gpus = Gpus.Compose(_nvidia, _lhmGpus, _osGpus);
 
+            var swap = SwapGb(swapUsed, swapTotal);
             PublishSample(new PcSnapshot(
                 Cpu: cpu is { } c ? Math.Round(c, 1) : null,
                 CpuTemp: _cpuTemp,
@@ -135,8 +145,8 @@ public sealed partial class SystemMonitor(ILogger<SystemMonitor> log, ConfigStor
                 CpuCoreMaxLoad: _cpuCoreMaxLoad,
                 CpuCoreVoltage: _cpuCoreVoltage,
                 CpuCoresPower: _cpuCoresPower,
-                SwapUsedGb: SwapGb(swapUsed, swapTotal).Used,
-                SwapTotalGb: SwapGb(swapUsed, swapTotal).Total));
+                SwapUsedGb: swap.Used,
+                SwapTotalGb: swap.Total));
         }
     }
 

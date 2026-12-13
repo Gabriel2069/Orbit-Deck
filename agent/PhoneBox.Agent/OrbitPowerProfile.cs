@@ -26,8 +26,9 @@ public sealed record OrbitPowerProfile(bool Eco)
     }
 
     // Explicit user rules remain authoritative over the resource-saving profile.
-    internal int SampleMilliseconds(AgentConfig? cfg) =>
-        Eco && cfg?.Rules.Any(r => r.Enabled && r.When == "cpu-above") != true ? 5000 : 1000;
+    internal int SampleMilliseconds(AgentConfig? cfg, bool panelReading = true) =>
+        !Eco || cfg?.Rules.Any(r => r.Enabled && (r.When is "cpu-above" or "cpu-temp-above")) == true
+            ? 1000 : panelReading ? 5000 : 15000;
     internal bool TemperatureAllowed(AgentConfig? cfg) =>
         !Eco || cfg?.Rules.Any(r => r.Enabled && r.When == "cpu-temp-above") == true;
     internal int ProcessMilliseconds => Eco ? 10000 : 2000;

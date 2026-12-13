@@ -161,13 +161,19 @@ internal static class MacMenuBar
         try
         {
             var button = Send(item, Sel("button"));
-            var image = Send(Cls("NSImage"), Sel("imageWithSystemSymbolName:accessibilityDescription:"), Str("iphone"), Str("PhoneBox"));
+            var bundle = Send(Cls("NSBundle"), Sel("mainBundle"));
+            var markPath = Send(bundle, Sel("pathForResource:ofType:"), Str("OrbitMenu"), Str("pdf"));
+            var image = markPath == IntPtr.Zero ? IntPtr.Zero :
+                Send(Send(Cls("NSImage"), Sel("alloc")), Sel("initWithContentsOfFile:"), markPath);
+            if (image == IntPtr.Zero)
+                image = Send(Cls("NSImage"), Sel("imageWithSystemSymbolName:accessibilityDescription:"), Str("iphone"), Str("Orbit Deck"));
             if (image != IntPtr.Zero)
             {
                 Send(image, Sel("setTemplate:"), (IntPtr)1); // follows the menu bar's light/dark tint
                 Send(button, Sel("setImage:"), image);
+                Send(button, Sel("setAccessibilityLabel:"), Str("Orbit Deck"));
             }
-            else Send(button, Sel("setTitle:"), Str("PhoneBox"));
+            else Send(button, Sel("setTitle:"), Str("Orbit Deck"));
             Send(item, Sel("setMenu:"), menu);
 
             Send(app, Sel("finishLaunching"));
@@ -270,14 +276,14 @@ internal static class MacMenuBar
         }
         return
         [
-            new("PhoneBox " + AppPaths.Version),
+            new("Orbit Deck " + AppPaths.Version),
             new("Waiting for a phone…", DynamicTitle: () => PhoneTitle(ApprovalStore.LinkVia(adb.Connected))),
             MenuEntry.Separator,
             new("Open Settings", () => Open(settingsUrl), Key: ","),
             MenuEntry.Separator,
-            new("Orbit Desk · Desk", () => SelectPower(false), Checked: () => !power.Eco),
-            new("Orbit Desk · Eco", () => SelectPower(true), Checked: () => power.Eco),
-            new("Orbit Desk · Gaming (Quit)", () => { _quitting = true; AppRestart.Requested = false; life.StopApplication(); }),
+            new("Orbit Deck · Desk", () => SelectPower(false), Checked: () => !power.Eco),
+            new("Orbit Deck · Eco", () => SelectPower(true), Checked: () => power.Eco),
+            new("Orbit Deck · Gaming (Quit)", () => { _quitting = true; AppRestart.Requested = false; life.StopApplication(); }),
             MenuEntry.Separator,
             new("Install update", () => _ = updates.ApplyAsync(), DynamicTitle: () => "Install update " + updates.Status().Latest,
                 Visible: () => updates.Status() is { AgentUpdate: true } or { AppUpdate: true }),
@@ -291,7 +297,7 @@ internal static class MacMenuBar
                 DynamicTitle: () => MacLoginItem.OtherLoginItem ? "Start at Login (set up by setup.sh)" : "Start at Login",
                 Checked: () => MacLoginItem.Enabled || MacLoginItem.OtherLoginItem, Enabled: () => app is not null && !MacLoginItem.OtherLoginItem),
             MenuEntry.Separator,
-            new("Quit PhoneBox", () => { _quitting = true; life.StopApplication(); }, Key: "q"),
+            new("Quit Orbit Deck", () => { _quitting = true; life.StopApplication(); }, Key: "q"),
         ];
     }
 

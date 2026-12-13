@@ -1,11 +1,5 @@
-// Draws the PhoneBox app icon (the Android launcher icon's monitor, bars and dot on a rounded dark tile, the shape macOS
-// expects: an 824 px tile centred in a 1024 px canvas) and writes packaging/macos/PhoneBox.icns. A Mac is needed for
-// iconutil; the .icns is committed, so builds do not run this. Re-run it only when the artwork changes:
-//
-//   swift tools/make-macos-icon.swift            # from the repository root
-//
-// The geometry is android/app/src/main/res/drawable/ic_launcher_fg.xml (viewport 18..90, its safe zone) and the
-// background colour is ic_bg in android/app/src/main/res/values/themes.xml.
+// Orbit Deck native icon, derived from branding/orbit-deck/app-icon.svg.
+// Build on macOS using iconutil; internal resource filename is retained for updater compatibility.
 import AppKit
 import ImageIO
 import UniformTypeIdentifiers
@@ -25,31 +19,51 @@ func render(pixels: Int) -> CGImage {
     ctx.translateBy(x: 0, y: 1024)
     ctx.scaleBy(x: 1, y: -1)
 
-    ctx.setFillColor(hex(0x0F1318))
-    ctx.addPath(CGPath(roundedRect: CGRect(x: 100, y: 100, width: 824, height: 824), cornerWidth: 185, cornerHeight: 185, transform: nil))
-    ctx.fillPath()
-
-    // the launcher icon's artwork: its 72 x 72 safe zone (18..90) fills the tile
-    ctx.translateBy(x: 100, y: 100)
-    ctx.scaleBy(x: 824.0 / 72, y: 824.0 / 72)
-    ctx.translateBy(x: -18, y: -18)
-
-    ctx.setStrokeColor(hex(0xE8ECF1))
-    ctx.setLineWidth(3)
-    ctx.addPath(CGPath(roundedRect: CGRect(x: 30, y: 36, width: 48, height: 32), cornerWidth: 5, cornerHeight: 5, transform: nil))
-    ctx.strokePath()
-
-    for (color, rect) in [(0x2DD4BF, CGRect(x: 38, y: 55, width: 5, height: 6)),
-                          (0x76B900, CGRect(x: 46, y: 48, width: 5, height: 13)),
-                          (0xA78BFA, CGRect(x: 54, y: 52, width: 5, height: 9))] as [(UInt32, CGRect)] {
-        ctx.setFillColor(hex(color))
-        ctx.fill(rect)
+    func linear(_ colors: [UInt32], _ stops: [CGFloat], _ start: CGPoint, _ end: CGPoint) {
+        let g = CGGradient(colorsSpace: space, colors: colors.map { hex($0) } as CFArray, locations: stops)!
+        ctx.drawLinearGradient(g, start: start, end: end, options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
     }
-    ctx.setFillColor(hex(0xF59E0B))
-    ctx.fillEllipse(in: CGRect(x: 64, y: 43, width: 8, height: 8))
-    ctx.setFillColor(hex(0xE8ECF1))
-    ctx.fill(CGRect(x: 51, y: 68, width: 6, height: 5))
-    ctx.fill(CGRect(x: 43, y: 73, width: 22, height: 3))
+    let tile = CGPath(roundedRect: CGRect(x: 100, y: 100, width: 824, height: 824), cornerWidth: 192, cornerHeight: 192, transform: nil)
+    ctx.saveGState()
+    ctx.addPath(tile); ctx.clip()
+    linear([0x405B91, 0x0D1933, 0x081124, 0x244D90], [0, 0.31, 0.72, 1], CGPoint(x: 100, y: 100), CGPoint(x: 858, y: 924))
+    let glow = CGGradient(colorsSpace: space, colors: [hex(0x73B6FF).copy(alpha: 0.76)!, hex(0x3472CD).copy(alpha: 0.2)!, hex(0x11244C).copy(alpha: 0)!] as CFArray, locations: [0, 0.36, 1])!
+    let center = CGPoint(x: 776, y: 866)
+    ctx.drawRadialGradient(glow, startCenter: center, startRadius: 0, endCenter: center, endRadius: 552, options: [.drawsAfterEndLocation])
+    ctx.saveGState()
+    ctx.move(to: CGPoint(x: 100,y: 397))
+    ctx.addQuadCurve(to: CGPoint(x: 478,y: 100), control: CGPoint(x: 290,y: 309))
+    ctx.addLine(to: CGPoint(x: 290,y: 100))
+    ctx.addQuadCurve(to: CGPoint(x: 100,y: 290), control: CGPoint(x: 100,y: 100))
+    ctx.closePath(); ctx.clip()
+    let sheen = CGGradient(colorsSpace: space, colors: [hex(0xE5F0FF).copy(alpha: 0.48)!, hex(0x87AEF4).copy(alpha: 0)!] as CFArray, locations: [0,1])!
+    ctx.drawLinearGradient(sheen, start: CGPoint(x:100,y:100), end: CGPoint(x:402,y:397), options: [.drawsBeforeStartLocation,.drawsAfterEndLocation])
+    ctx.restoreGState()
+    ctx.restoreGState()
+    ctx.saveGState()
+    ctx.addPath(CGPath(roundedRect: CGRect(x: 103,y: 103,width: 818,height: 818), cornerWidth: 189,cornerHeight: 189,transform:nil))
+    ctx.setLineWidth(6); ctx.replacePathWithStrokedPath(); ctx.clip()
+    linear([0xE2F0FF,0x526A9C,0x354E79,0xA2D8FF], [0,0.32,0.66,1], CGPoint(x:103,y:103), CGPoint(x:921,y:921))
+    ctx.restoreGState()
+    ctx.setStrokeColor(hex(0xC2DCFF).copy(alpha: 0.17)!)
+    ctx.setLineWidth(2)
+    ctx.addPath(CGPath(roundedRect: CGRect(x:114,y:114,width:796,height:796),cornerWidth:181,cornerHeight:181,transform:nil));ctx.strokePath()
+
+    ctx.translateBy(x:236,y:247);ctx.scaleBy(x:2.16,y:2.16)
+    let ring = CGMutablePath()
+    ring.move(to:CGPoint(x:42,y:171))
+    ring.addCurve(to:CGPoint(x:29,y:120),control1:CGPoint(x:32,y:155),control2:CGPoint(x:29,y:139))
+    ring.addCurve(to:CGPoint(x:128,y:27),control1:CGPoint(x:29,y:66),control2:CGPoint(x:72,y:27))
+    ring.addCurve(to:CGPoint(x:227,y:124),control1:CGPoint(x:184,y:27),control2:CGPoint(x:227,y:69))
+    ring.addCurve(to:CGPoint(x:141,y:211),control1:CGPoint(x:227,y:180),control2:CGPoint(x:190,y:211))
+    ring.addLine(to:CGPoint(x:64,y:211))
+    let stem = CGMutablePath();stem.move(to:CGPoint(x:125,y:211));stem.addLine(to:CGPoint(x:125,y:131))
+    for (path,width) in [(ring,CGFloat(34)),(stem,CGFloat(30))] {
+        ctx.saveGState();ctx.addPath(path);ctx.setLineWidth(width);ctx.setLineCap(.round);ctx.setLineJoin(.round)
+        ctx.replacePathWithStrokedPath();ctx.clip()
+        linear([0xF2F8FF,0xBBD0F1,0x617EAE,0xB0D4FF,0xE2F3FF], [0,0.29,0.59,0.86,1], CGPoint(x:26,y:22), CGPoint(x:230,y:228))
+        ctx.restoreGState()
+    }
     return ctx.makeImage()!
 }
 
