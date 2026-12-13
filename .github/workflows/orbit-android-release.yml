@@ -3,7 +3,7 @@ on:
   workflow_run:
     workflows: [build]
     types: [completed]
-    branches: [orbit/deck-identity]
+    branches: [orbit/0.11.4-fit-and-motion]
   workflow_dispatch:
     inputs:
       version:
@@ -26,8 +26,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   # Exact integrated candidate, gated on all full-CI jobs; no privileged checkout of PR code.
-  auto_release_0113:
-    if: github.repository == 'Gabriel2069/phonebox' && github.event_name == 'workflow_run' && github.event.workflow_run.head_sha == '5862c18bbf81bdc39e18b97237996ddbb62cd330' && github.event.workflow_run.conclusion == 'success'
+  auto_release_0114:
+    if: github.repository == 'Gabriel2069/phonebox' && github.event_name == 'workflow_run' && github.event.workflow_run.head_sha == 'bde1b833b7f633e51b48187c3e5976dd9c7e895c' && github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -43,8 +43,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           APPROVED_RUN: ${{ github.event.workflow_run.id }}
-          APPROVED_SHA: 5862c18bbf81bdc39e18b97237996ddbb62cd330
-          ORIGINAL_BASE: 331b8cf71b21c44119c303f3e9b2ddabd1842aa4
+          APPROVED_SHA: bde1b833b7f633e51b48187c3e5976dd9c7e895c
+          ORIGINAL_BASE: 0abb33113ff954315d417a6a3000037c79d951aa
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -54,13 +54,13 @@ jobs:
           def api(path, *args):
               return json.loads(subprocess.check_output(['gh','api',f'repos/{repo}/{path}',*args],text=True))
           run = api(f'actions/runs/{run_id}')
-          if (run['status'],run['conclusion'],run['path'],run['head_sha'],run['head_branch'],run['event'],run.get('head_repository',{}).get('full_name')) != ('completed','success','.github/workflows/build.yml',tested,'orbit/deck-identity','pull_request',repo):
+          if (run['status'],run['conclusion'],run['path'],run['head_sha'],run['head_branch'],run['event'],run.get('head_repository',{}).get('full_name')) != ('completed','success','.github/workflows/build.yml',tested,'orbit/0.11.4-fit-and-motion','pull_request',repo):
               raise SystemExit('Exact successful CI required')
           required={'Android panel (APK)','UI tests (panel and settings in a browser)','Agent (osx-arm64)','Release metadata','Artifact transfer contract / upload','Artifact transfer contract / download'}
           jobs=api(f'actions/runs/{run_id}/jobs?filter=latest&per_page=100')['jobs']
           passed={j['name'] for j in jobs if j['status']=='completed' and j['conclusion']=='success'}
           if not required <= passed: raise SystemExit('Missing required jobs: '+str(required-passed))
-          pr=api('pulls/3')
+          pr=api('pulls/4')
           if pr['head']['sha']!=tested or pr['head']['repo']['full_name']!=repo or pr['base']['ref']!='main' or pr['draft']:
               raise SystemExit('Unexpected PR revision or state')
           if not pr['merged']:
@@ -68,16 +68,16 @@ jobs:
               current=api('branches/main')['commit']['sha']
               subprocess.run(['git','fetch','origin','main'],check=True)
               subprocess.run(['git','diff','--exit-code',base,current,'--','.',':(exclude).github/workflows/orbit-android-release.yml'],check=True)
-              merge=api('pulls/3/merge','-X','PUT','-f','sha='+tested,'-f','merge_method=merge','-f','commit_title=Orbit Deck 0.11.3: approved identity and Liquid Glass')
+              merge=api('pulls/4/merge','-X','PUT','-f','sha='+tested,'-f','merge_method=merge','-f','commit_title=Orbit Deck 0.11.4: approved fit, motion and responsiveness')
               if not merge.get('merged'): raise SystemExit('Merge not confirmed')
           current=api('branches/main')['commit']['sha']
           subprocess.run(['git','fetch','origin','main'],check=True)
           subprocess.run(['git','merge-base','--is-ancestor',tested,current],check=True)
           subprocess.run(['git','diff','--exit-code',tested,current,'--','.',':(exclude).github/workflows/orbit-android-release.yml'],check=True)
           existing=json.loads(subprocess.check_output(['gh','release','list','-R',repo,'--limit','100','--json','tagName'],text=True))
-          if any(x['tagName']=='v0.11.3' for x in existing):
+          if any(x['tagName']=='v0.11.4' for x in existing):
               print('Already released'); raise SystemExit(0)
-          subprocess.run(['gh','workflow','run','orbit-android-release.yml','-R',repo,'--ref','main','-f','version=0.11.3','-f','version_code=78','-f','approved_run='+run_id],check=True)
+          subprocess.run(['gh','workflow','run','orbit-android-release.yml','-R',repo,'--ref','main','-f','version=0.11.4','-f','version_code=79','-f','approved_run='+run_id],check=True)
           print('Signed release dispatched for',current)
           PY
   checks:
@@ -271,4 +271,4 @@ jobs:
           gh release create "v$VERSION" "PhoneBox-$VERSION.apk" "PhoneBox-$VERSION-osx-arm64.dmg" "SHA256SUMS-$VERSION.txt" \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
             --title "Orbit Deck $VERSION (Android $VERSION_CODE)" \
-            --notes 'Orbit Deck: approved Liquid Glass and new identity for Mac Apple Silicon and Android. Both packages use permanent personal signing identities. The first migration may require manual installation and renewed macOS Accessibility permission. No Apple Developer ID or notarization.'
+            --notes 'Orbit Deck for Mac Apple Silicon and Android: safer display margins, stable navigation, compact status, local startup animation and brand favicon. Both packages use permanent personal signing identities. The first migration may require manual installation and renewed macOS Accessibility permission. No Apple Developer ID or notarization.'
