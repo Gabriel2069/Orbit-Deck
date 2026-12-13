@@ -23,33 +23,8 @@ func render(pixels: Int) -> CGImage {
         let g = CGGradient(colorsSpace: space, colors: colors.map { hex($0) } as CFArray, locations: stops)!
         ctx.drawLinearGradient(g, start: start, end: end, options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
     }
-    let tile = CGPath(roundedRect: CGRect(x: 100, y: 100, width: 824, height: 824), cornerWidth: 192, cornerHeight: 192, transform: nil)
-    ctx.saveGState()
-    ctx.addPath(tile); ctx.clip()
-    linear([0x405B91, 0x0D1933, 0x081124, 0x244D90], [0, 0.31, 0.72, 1], CGPoint(x: 100, y: 100), CGPoint(x: 858, y: 924))
-    let glow = CGGradient(colorsSpace: space, colors: [hex(0x73B6FF).copy(alpha: 0.76)!, hex(0x3472CD).copy(alpha: 0.2)!, hex(0x11244C).copy(alpha: 0)!] as CFArray, locations: [0, 0.36, 1])!
-    let center = CGPoint(x: 776, y: 866)
-    ctx.drawRadialGradient(glow, startCenter: center, startRadius: 0, endCenter: center, endRadius: 552, options: [.drawsAfterEndLocation])
-    ctx.saveGState()
-    ctx.move(to: CGPoint(x: 100,y: 397))
-    ctx.addQuadCurve(to: CGPoint(x: 478,y: 100), control: CGPoint(x: 290,y: 309))
-    ctx.addLine(to: CGPoint(x: 290,y: 100))
-    ctx.addQuadCurve(to: CGPoint(x: 100,y: 290), control: CGPoint(x: 100,y: 100))
-    ctx.closePath(); ctx.clip()
-    let sheen = CGGradient(colorsSpace: space, colors: [hex(0xE5F0FF).copy(alpha: 0.48)!, hex(0x87AEF4).copy(alpha: 0)!] as CFArray, locations: [0,1])!
-    ctx.drawLinearGradient(sheen, start: CGPoint(x:100,y:100), end: CGPoint(x:402,y:397), options: [.drawsBeforeStartLocation,.drawsAfterEndLocation])
-    ctx.restoreGState()
-    ctx.restoreGState()
-    ctx.saveGState()
-    ctx.addPath(CGPath(roundedRect: CGRect(x: 103,y: 103,width: 818,height: 818), cornerWidth: 189,cornerHeight: 189,transform:nil))
-    ctx.setLineWidth(6); ctx.replacePathWithStrokedPath(); ctx.clip()
-    linear([0xE2F0FF,0x526A9C,0x354E79,0xA2D8FF], [0,0.32,0.66,1], CGPoint(x:103,y:103), CGPoint(x:921,y:921))
-    ctx.restoreGState()
-    ctx.setStrokeColor(hex(0xC2DCFF).copy(alpha: 0.17)!)
-    ctx.setLineWidth(2)
-    ctx.addPath(CGPath(roundedRect: CGRect(x:114,y:114,width:796,height:796),cornerWidth:181,cornerHeight:181,transform:nil));ctx.strokePath()
-
-    ctx.translateBy(x:236,y:247);ctx.scaleBy(x:2.16,y:2.16)
+    // Leave the canvas transparent; only the approved symbol is drawn.
+    ctx.translateBy(x:172,y:201);ctx.scaleBy(x:2.65,y:2.65)
     let ring = CGMutablePath()
     ring.move(to:CGPoint(x:42,y:171))
     ring.addCurve(to:CGPoint(x:29,y:120),control1:CGPoint(x:32,y:155),control2:CGPoint(x:29,y:139))
@@ -61,7 +36,7 @@ func render(pixels: Int) -> CGImage {
     for (path,width) in [(ring,CGFloat(34)),(stem,CGFloat(30))] {
         ctx.saveGState();ctx.addPath(path);ctx.setLineWidth(width);ctx.setLineCap(.round);ctx.setLineJoin(.round)
         ctx.replacePathWithStrokedPath();ctx.clip()
-        linear([0xF2F8FF,0xBBD0F1,0x617EAE,0xB0D4FF,0xE2F3FF], [0,0.29,0.59,0.86,1], CGPoint(x:26,y:22), CGPoint(x:230,y:228))
+        ctx.setFillColor(hex(0x6688B8)); ctx.fill(CGRect(x:0,y:0,width:256,height:256))
         ctx.restoreGState()
     }
     return ctx.makeImage()!

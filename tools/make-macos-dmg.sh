@@ -52,6 +52,19 @@ case "$mode" in
   <key>LSUIElement</key><true/>
 </dict></plist>
 EOF
+    # macOS 26+ renders its own light, dark, clear and tinted app-icon treatments from a layered catalog.
+    # Keep the transparent ICNS on older toolchains; no new runtime process or bundle identity change.
+    icon_tmp="$(mktemp -d "${TMPDIR:-/tmp}/orbit-icon.XXXXXX")"
+    if xcrun actool "$brand_root/branding/orbit-deck/PhoneBox.icon" --compile "$icon_tmp" \
+        --platform macosx --minimum-deployment-target 12.0 --app-icon PhoneBox \
+        --output-partial-info-plist "$icon_tmp/partial.plist" && [ -s "$icon_tmp/Assets.car" ]; then
+      cp "$icon_tmp/Assets.car" "$app/Contents/Resources/Assets.car"
+      /usr/libexec/PlistBuddy -c 'Add :CFBundleIconName string PhoneBox' "$app/Contents/Info.plist"
+      echo "Orbit adaptive icon catalog installed"
+    else
+      echo "::warning::Icon Composer catalog not compiled; using transparent compatibility icon" >&2
+    fi
+    rm -rf "$icon_tmp"
     plutil -lint "$app/Contents/Info.plist" >/dev/null
     ;;
   dmg)

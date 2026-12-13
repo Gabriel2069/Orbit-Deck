@@ -28,6 +28,10 @@ cp -R "$mount/PhoneBox.app" "$work/PhoneBox.app"
 app="$work/PhoneBox.app"
 [ -f "$app/Contents/Resources/PhoneBox.icns" ] || { echo "::error::the app has no icon (Contents/Resources/PhoneBox.icns)"; exit 1; }
 [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' "$app/Contents/Info.plist")" = PhoneBox ] || { echo "::error::Info.plist does not name the icon"; exit 1; }
+if [ -f "$app/Contents/Resources/Assets.car" ]; then
+  [ -s "$app/Contents/Resources/Assets.car" ]
+  [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconName' "$app/Contents/Info.plist")" = PhoneBox ] || { echo "::error::adaptive icon catalog not registered"; exit 1; }
+fi
 [ -s "$app/Contents/Resources/OrbitMenu.pdf" ] || { echo "::error::Orbit menu symbol missing"; exit 1; }
 [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$app/Contents/Info.plist")" = "Orbit Deck" ] || { echo "::error::Orbit Deck display name missing"; exit 1; }
 codesign --verify --deep --strict --verbose=2 "$app"

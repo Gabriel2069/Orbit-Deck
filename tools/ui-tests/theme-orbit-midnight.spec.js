@@ -101,3 +101,14 @@ test('Orbit notifications stay within compact screens, keep semantic actions and
   await expect(page.locator('#idxFilter')).toBeVisible();
   await expect(page.locator('#general .card:visible')).toBeVisible();
  });
+
+ test('Orbit favicon contains only the approved mark and follows color scheme',async({page})=>{
+  await page.goto('/settings/');
+  const href=await page.locator('link[rel="icon"]').getAttribute('href');
+  const res=await page.request.get(href);
+  expect(res.ok()).toBeTruthy();
+  const svg=await res.text();
+  expect(svg).toContain('prefers-color-scheme:dark');
+  expect(svg).not.toMatch(/<rect\b|<image\b/);
+  expect(svg).toContain('M125 211 V131');
+ });
