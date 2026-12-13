@@ -29,3 +29,23 @@ test('Orbit samples a bounded wallpaper palette locally',async({page})=>{
   const result=await page.evaluate(async()=>{const {orbitTintFromPixels}=await import('/panel/theme-orbit.js');return [orbitTintFromPixels(new Uint8ClampedArray([255,0,0,255])),orbitTintFromPixels(new Uint8ClampedArray([0,0,0,0]))];});
   expect(result).toEqual(['149, 82, 117',null]);
 });
+
+test('Orbit keeps grids still during swipes and reserves safe navigation margins',async({page})=>{
+  await show(page,{theme:'orbit-midnight',orbitMotion:'fluid'});
+  const pager=page.locator('#pager');
+  await pager.evaluate(el=>{el.style.scrollSnapType='none';el.scrollLeft=el.clientWidth*.4;});
+  await page.waitForTimeout(100);
+  expect(await page.locator('#pager .grid').evaluateAll(gs=>gs.map(g=>getComputedStyle(g).transform))).toEqual(['none','none']);
+  expect(await page.locator('#pager .page').first().evaluate(el=>parseFloat(getComputedStyle(el).paddingLeft))).toBeGreaterThanOrEqual(20);
+  expect(await page.locator('#pager .page').first().evaluate(el=>parseFloat(getComputedStyle(el).paddingBottom))).toBeGreaterThanOrEqual(18);
+});
+test('Orbit uses a neutral symbol for unmapped pictographs, never a color emoji',async({page})=>{
+  await show(page,{theme:'orbit-midnight'});
+  const v=await page.evaluate(async()=>{const {rich}=await import('/panel/main.js');const d=document.createElement('div');d.append(rich('🦄 Test 👨‍👩‍👧'));return {icons:d.querySelectorAll('svg').length,text:d.textContent};});
+  expect(v).toEqual({icons:2,text:' Test '});
+});
+test('Orbit favicon is the new SVG brand',async({page})=>{
+  await page.goto('/settings/');
+  const href=await page.locator('link[rel="icon"]').getAttribute('href');
+  expect(href).toContain('/orbit-icon.svg');
+});

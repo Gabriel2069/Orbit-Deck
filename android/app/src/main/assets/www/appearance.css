@@ -126,3 +126,16 @@ body .w .deck-vertical .deck-slider::-webkit-slider-runnable-track {
 body .w .deck-vertical .deck-slider::-webkit-slider-thumb { margin: 0 0 0 -6px; }
 
 body.no-shadows .w[data-widget-shadow] { box-shadow: none !important; }
+
+/* Big microphone fader: its range is vertical, not the generic horizontal deck slider.
+   Explicit widget colors/opacity remain authoritative. Keep the 16px thumb centered on the 8px track. */
+body .w input.deck-mic-big-slider::-webkit-slider-runnable-track {
+  width: 8px; height: 100%;
+  background: linear-gradient(to top, var(--widget-slider-fill) var(--p, 0%), var(--widget-slider-track) var(--p, 0%));
+}
+body .w:not([data-widget-sliders]) input.deck-mic-big-slider::-webkit-slider-runnable-track {
+  background: linear-gradient(to top, var(--widget-slider-solid) var(--p, 0%), var(--widget-slider-track) var(--p, 0%));
+}
+body .w input.deck-mic-big-slider::-webkit-slider-thumb {
+  margin: 0 0 0 -4px; box-sizing: border-box;
+}

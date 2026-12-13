@@ -503,6 +503,7 @@ app.MapGet("/cast", (HttpRequest req) =>
     return Results.Content(r.ReadToEnd(), "text/html; charset=utf-8");
 });
 app.MapGet("/favicon.ico", () => AppPaths.Resource("phonebox.ico") is { } s ? Results.Stream(s, "image/x-icon") : Results.NotFound());
+app.MapGet("/orbit-icon.svg", () => AppPaths.Resource("www/orbit-brand.svg") is { } s ? Results.Stream(s, "image/svg+xml") : Results.NotFound());
 
 // The version lets the settings page save only over what it loaded (X-Config-Version, see ConfigStore.Save).
 app.MapGet("/api/settings", (HttpRequest req, ConfigStore cfg, HttpResponse res) =>
