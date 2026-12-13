@@ -397,6 +397,35 @@ app.Map("/api/trackpad", (HttpContext ctx, IHostApplicationLifetime life) =>
     return TrackpadHandler.HandleEndpoint(ctx, StillAuthorized, life.ApplicationStopping);
 });
 
+// Orbit Link is opt-in for one authenticated phone and one local approval. No input in PushStore or logs.
+var orbitLink = new OrbitLink();
+app.Lifetime.ApplicationStopping.Register(orbitLink.Stop);
+app.MapGet("/api/orbit-link/status", (HttpContext ctx) =>
+    ctx.Connection.LocalPort == Port ? Results.Json(orbitLink.Status()) : Results.StatusCode(403));
+app.MapPost("/api/orbit-link/approve", (HttpContext ctx, string? code, string? side) =>
+    ctx.Connection.LocalPort == Port && orbitLink.Approve(code, side) ? Results.Ok() : Results.StatusCode(403));
+app.MapPost("/api/orbit-link/stop", (HttpContext ctx) =>
+{
+    if (ctx.Connection.LocalPort != Port) return Results.StatusCode(403);
+    orbitLink.Stop(); return Results.Ok();
+});
+bool OrbitPhone(HttpContext ctx) => gate.PhoneAllowed(ctx.Connection.LocalPort, ctx.Request.IsHttps,
+    ctx.Request.Method, ctx.Request.Path, ctx.Request.Headers.Origin.ToString(),
+    ctx.Request.Headers.Authorization.ToString(), ctx.Request.Headers["X-PhoneBox-Device"].ToString());
+app.MapPost("/api/orbit-link/request", (HttpContext ctx, int width, int height) =>
+    OrbitPhone(ctx) && OperatingSystem.IsMacOS()
+        ? orbitLink.Request(ctx.Request.Headers["X-PhoneBox-Device"].ToString(), width, height)
+        : Results.StatusCode(403));
+app.MapGet("/api/orbit-link/poll", async (HttpContext ctx) =>
+{
+    if (!OrbitPhone(ctx)) return Results.StatusCode(403);
+    return await orbitLink.Poll(ctx.Request.Headers["X-PhoneBox-Device"].ToString(),
+        ctx.Request.Headers["X-Orbit-Link"].ToString(), () => OrbitPhone(ctx), ctx.RequestAborted);
+});
+app.MapPost("/api/orbit-link/end", (HttpContext ctx) =>
+    OrbitPhone(ctx) && orbitLink.End(ctx.Request.Headers["X-PhoneBox-Device"].ToString(),
+        ctx.Request.Headers["X-Orbit-Link"].ToString()) ? Results.Ok() : Results.StatusCode(403));
+
 // ---------------------------------------------------------------- Wi-Fi pairing (local / USB only)
 // The phone calls this through the USB tunnel and stores everything it needs to connect over Wi-Fi.
 app.MapGet("/api/pair", (HttpRequest req, ConfigStore cfg) => PairData(req, cfg, gate, usb.Port, lanCert, lanCfg.Port));

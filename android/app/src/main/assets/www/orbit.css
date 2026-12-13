@@ -457,3 +457,10 @@ body[data-theme="orbit-midnight"]:not(.e-ink).no-shadows :is(.toast,.ap-card,.se
 @media (prefers-reduced-motion:reduce) {
   body[data-theme="orbit-midnight"]:not(.e-ink) :is(.toast,.tchev,.ap-btn) { animation:none!important; transition:none!important; }
 }
+
+/* Orbit Link preview: static lightweight cursor and visible local stop control. */
+#orbitLinkCursor { position:fixed; left:0; top:0; width:20px; height:24px; z-index:2147483646; pointer-events:none; color:#fff; filter:none; }
+#orbitLinkCursor svg { width:100%; height:100%; }
+#orbitLinkIndicator { position:fixed; z-index:2147483645; top:max(8px,env(safe-area-inset-top,0px)); right:max(18px,env(safe-area-inset-right,0px)); display:flex; align-items:center; gap:8px; padding:7px 12px; border:1px solid #7188a8; border-radius:999px; background:#1d3048; color:#ecf5ff; font-size:12px; }
+#orbitLinkIndicator[hidden],#orbitLinkCursor[hidden] { display:none; }
+#orbitLinkIndicator button { background:#334d6d; color:#fff; border:0; padding:5px 10px; border-radius:999px; font:inherit; }

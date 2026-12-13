@@ -756,7 +756,12 @@ class MainActivity : Activity(), SensorEventListener {
         val path = req.url.encodedPath!!.removePrefix("/agent")
         val query = req.url.encodedQuery?.let { "?$it" } ?: ""
         val wait = req.requestHeaders.entries.firstOrNull { it.key.equals(TIMEOUT_HEADER, ignoreCase = true) }?.value
-        val r = link.request(req.method, path + query, AgentLink.panelReadTimeout(wait, path + query))
+        val timeout = AgentLink.panelReadTimeout(wait, path + query)
+        val r = if (path == "/api/orbit-link/poll" || path == "/api/orbit-link/end") {
+            val secret = req.requestHeaders.entries.firstOrNull { it.key.equals("X-Orbit-Link", ignoreCase = true) }?.value
+            if (secret == null || !secret.matches(Regex("[0-9A-F]{64}"))) return FORBIDDEN()
+            link.requestOrbitLink(req.method, path + query, secret, timeout)
+        } else link.request(req.method, path + query, timeout)
         if (r.code < 400) markHostAnswer()
         val ct = r.contentType ?: "application/octet-stream"
         val mime = ct.substringBefore(';').trim()

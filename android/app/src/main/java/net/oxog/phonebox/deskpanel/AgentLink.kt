@@ -454,6 +454,15 @@ class AgentLink(private val context: Context) {
         return Reply(503, "application/json", ByteArrayInputStream("""{"error":"offline"}""".toByteArray()))
     }
 
+    // Only the dedicated panel endpoints receive the short-lived Orbit Link session secret.
+    fun requestOrbitLink(method: String, path: String, secret: String, timeout: Int): Reply {
+        val headers = mapOf("X-Orbit-Link" to secret)
+        val wired = usb(method, path, usbReadTimeout(timeout), null, null, headers = headers)
+        if (wired != null) return wired
+        return wifi(method, path, timeout, null, null, headers = headers)
+            ?: Reply(503, "application/json", ByteArrayInputStream(ByteArray(0)))
+    }
+
     private fun sendBridgeClipboard(path: String, body: ByteArray?, contentType: String?): Reply {
         val usbPin = UsbKey.pin(context)
         val paired = activePc()
