@@ -198,8 +198,22 @@ jobs:
           PY
       - name: Test Android
         working-directory: android
+        env:
+          # Robolectric resolves its runtime SDKs separately from Gradle's Maven cache.
+          JAVA_TOOL_OPTIONS: '-Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2'
         run: |
+          set -euo pipefail
           chmod +x gradlew
+          log="$RUNNER_TEMP/orbit-android-tests.log"
+          if ./gradlew lintDebug testDebugUnitTest --no-daemon --console=plain 2>&1 | tee "$log"; then
+            exit 0
+          fi
+          # Retry only a dependency-fetch failure; a successful full test run is still mandatory.
+          if ! grep -q 'MavenArtifactFetcher' "$log" || ! grep -q 'java.io.IOException' "$log"; then
+            exit 1
+          fi
+          echo 'Robolectric Maven dependency download failed; retrying once.'
+          sleep 5
           ./gradlew lintDebug testDebugUnitTest --no-daemon --console=plain
       - name: Build signed APK and verify signature
         working-directory: android
