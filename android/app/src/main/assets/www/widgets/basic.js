@@ -233,6 +233,13 @@ W.media = {
     const current = () => resolved().media;
     const img = q('.art'), vol = q('.volr');
     const sourceIcon = q('.m-source-icon');
+    const paintMediaText = (selector, value) => {
+      const node = q(selector), key = document.body.dataset.theme + '\n' + value;
+      if (node.dataset.mediaText === key) return;
+      node.dataset.mediaText = key;
+      if (document.body.dataset.theme === 'orbit-midnight') node.replaceChildren(rich(value));
+      else node.textContent = value;
+    };
     const sourceIcons = {
       YouTube: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="5" fill="#ff0033"/><path d="m10 8 6 4-6 4z" fill="#fff"/></svg>',
       'YouTube Music': '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#ff0033"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#fff" stroke-width="1.4"/><path d="m10 8.5 5.5 3.5-5.5 3.5z" fill="#fff"/></svg>',
@@ -499,13 +506,13 @@ W.media = {
         if (!m) {
           endScrub(false);
           box.classList.remove('playing');
-          q('.m-app-name').textContent = tp('Media');
+          paintMediaText('.m-app-name', tp('Media'));
           counter.textContent = '';
           counter.hidden = true;
           top.style.touchAction = '';
           sourceIcon.replaceChildren();
-          q('.m-title').textContent = t('w.nothingPlaying');
-          q('.m-artist').textContent = t('w.pressToResume');
+          paintMediaText('.m-title', t('w.nothingPlaying'));
+          paintMediaText('.m-artist', t('w.pressToResume'));
           q('.fill').style.width = '0';
           q('.m-pos').textContent = q('.m-dur').textContent = '0:00';
           ariaSec = -1; paintAria(0); bar.setAttribute('aria-disabled', 'true');
@@ -513,14 +520,14 @@ W.media = {
           return;
         }
         box.classList.toggle('playing', m.playing);
-        q('.m-app-name').textContent = m.app || tp('Media');
+        paintMediaText('.m-app-name', m.app || tp('Media'));
         const canSwitch = perApp && !m.phone && m.players > 1;
         counter.textContent = canSwitch ? `‹ ${(m.playerIndex || 0) + 1} / ${m.players} ›` : '';
         counter.hidden = !canSwitch;
         top.style.touchAction = canSwitch ? 'pan-y' : '';
         sourceIcon.innerHTML = sourceIcons[m.app] || '';
-        q('.m-title').textContent = m.title || tp('Unknown track');
-        q('.m-artist').textContent = [m.artist, m.album].filter(Boolean).join(' · ') || '—';
+        paintMediaText('.m-title', m.title || tp('Unknown track'));
+        paintMediaText('.m-artist', [m.artist, m.album].filter(Boolean).join(' · ') || '—');
         if (m.app === 'Internet Radio' && !(m.durMs > 0)) {
           q('.fill').style.width = m.playing ? '100%' : '0';
           q('.m-pos').textContent = fmtTime(m.posMs || 0);

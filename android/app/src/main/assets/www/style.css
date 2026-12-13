@@ -523,6 +523,7 @@ body.night #navCard, body.night #navChip { display: none; }
 .art-ph { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: grid; place-items: center; font-size: 34px; color: rgba(255, 255, 255, .5); transition: opacity .5s; }
 /* the placeholder comes after the cover, so it would be drawn over it: it fades out as the cover fades in, on the
    cover's own transition, so an interrupted fade reverses both together */
+.art-ph svg { width: 42%; height: 42%; max-width: 42px; max-height: 42px; stroke-width: 1.6; }
 .art-wrap img.on + .art-ph { opacity: 0; }
 .m-text { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
 .m-app { display: flex; align-items: center; gap: 5px; font-size: clamp(9px, 4.5cqh, 13px); letter-spacing: .12em; text-transform: uppercase; color: rgb(var(--ambient)); font-weight: 600; }

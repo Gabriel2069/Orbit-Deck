@@ -1,4 +1,4 @@
-import { h, bridge, haptic, toast, t, en } from '../main.js';
+import { h, bridge, haptic, toast, t, en, rich } from '../main.js';
 import { W } from '../registry.js';
 
 // ---------------------------------------------------------------- the phone's own music: its play queue (#1638)
@@ -7,13 +7,14 @@ import { W } from '../registry.js';
 // the phone: it is read through the bridge, never from the agent, and kept only in this widget (not in D.state, which
 // Custom HTML widgets see). The panel asks only while the widget is on a visible page: emit() sends ticks to those alone.
 const READ_EVERY_MS = 2000;
+const musicText = value => document.body.dataset.theme === 'orbit-midnight' ? rich(value) : value;
 
 W['phone-queue'] = {
   needs: ['tick'],
   create(box, { o }) {
     box.classList.add('control-deck');
     const root = h('div', 'deck-list sq');
-    box.append(h('div', 'w-title', o.title || en('Phone queue')), root);
+    box.append(h('div', 'w-title', musicText(o.title || en('Phone queue'))), root);
     let destroyed = false, raw = undefined, readAt = -1e9, shownActive = null, again = 0;
 
     const available = () => !!(bridge && bridge.phoneQueue && bridge.phoneQueuePlay);
@@ -43,8 +44,8 @@ W['phone-queue'] = {
     const render = (q) => {
       const items = Array.isArray(q.items) ? q.items : [];
       const cur = h('div', 'sq-now' + (q.playing ? ' playing' : ''),
-        h('div', 'sq-txt', h('div', 'sq-label', q.app ? `${t('w.nowPlaying')} · ${q.app}` : t('w.nowPlaying')),
-          h('div', 'sq-name', q.title || ''), q.artist ? h('div', 'sq-artist', q.artist) : null));
+        h('div', 'sq-txt', h('div', 'sq-label', musicText(q.app ? `${t('w.nowPlaying')} · ${q.app}` : t('w.nowPlaying'))),
+          h('div', 'sq-name', musicText(q.title || '')), q.artist ? h('div', 'sq-artist', musicText(q.artist)) : null));
       if (!items.length) {
         root.replaceChildren(cur, h('div', 'deck-empty', t('pq.noQueue')));
         shownActive = null;
@@ -54,7 +55,7 @@ W['phone-queue'] = {
       const rows = items.map((item) => {
         const active = q.active != null && String(item.id) === q.active;
         const b = h('button', 'sq-item' + (active ? ' active' : ''),
-          h('div', 'sq-txt', h('div', 'sq-name', item.title || '—'), item.artist ? h('div', 'sq-artist', item.artist) : null));
+          h('div', 'sq-txt', h('div', 'sq-name', musicText(item.title || '—')), item.artist ? h('div', 'sq-artist', musicText(item.artist)) : null));
         b.type = 'button';
         b.dataset.id = String(item.id);
         b.setAttribute('aria-label', (item.title || '—') + (item.artist ? ' · ' + item.artist : ''));
@@ -62,7 +63,7 @@ W['phone-queue'] = {
         b.onclick = () => play(item);
         return b;
       });
-      root.replaceChildren(cur, h('div', 'sq-head', q.queueTitle || t('pq.queue')), ...rows);
+      root.replaceChildren(cur, h('div', 'sq-head', musicText(q.queueTitle || t('pq.queue'))), ...rows);
       // bring the playing track into view when it changes, by scrolling the list itself (never the page around it)
       if (activeEl && q.active !== shownActive) root.scrollTop = Math.max(0, activeEl.offsetTop - root.offsetTop - 60);
       shownActive = q.active ?? null;

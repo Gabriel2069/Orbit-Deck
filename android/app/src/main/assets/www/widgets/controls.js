@@ -1,4 +1,4 @@
-import { API, PANEL_HEADERS, api, applyState, bridge, buzz, curPage, D, dimmed, eInk, evSeq, fmtTime, h, en, haptic, icon, idle, nightOn, pages, toast, store, scrollBehavior, t, tp, tpv } from '../main.js';
+import { API, PANEL_HEADERS, api, applyState, bridge, buzz, curPage, D, dimmed, eInk, evSeq, fmtTime, h, en, haptic, icon, rich, idle, nightOn, pages, toast, store, scrollBehavior, t, tp, tpv } from '../main.js';
 import { W } from '../registry.js';
 
 let cached = null, at = 0, epoch = 0, pending = null, cachedLevels = false, pendingLevels = false;
@@ -979,7 +979,7 @@ async function integrationCommand(path, values = {}) {
 }
 function integrationWidget(type, title, endpoint, create) {
   W[type] = { needs: ['tick'], create(box, {o}) {
-    box.classList.add('control-deck'); box.append(h('div', 'w-title', o.title || en(title)));
+    box.classList.add('control-deck'); box.append(h('div', 'w-title', ['media-queue','plex-queue','plex-playlists'].includes(type) ? musicText(o.title || en(title)) : o.title || en(title)));
     const root = h('div', 'deck-list'); box.append(root);
     let alive = true, busy = false, signature = '', data = null;
     return { async update() {
@@ -1033,6 +1033,7 @@ integrationWidget('obs-camera', 'OBS virtual camera', 'obs', (root,data,send)=>{
   const b=button(data.cameraActive?tp('Stop virtual camera'):tp('Start virtual camera'),()=>send('camera'));b.disabled=!data.cameraAvailable;root.append(b);
 });
 // Spotify's image server only (the agent passes nothing else); the phone loads covers itself while the option is on.
+const musicText = value => document.body.dataset.theme === 'orbit-midnight' ? rich(value) : value;
 const SPOTIFY_COVER = /^https:\/\/i\.scdn\.co\/image\/[A-Za-z0-9]+$/;
 function spotifyCover(url, o) {
   if (o.covers === false) return null; // no cover column at all: more room for the titles
@@ -1092,12 +1093,12 @@ function spotifyButtons(root, data, send) {
 }
 integrationWidget('media-queue', 'Spotify queue', 'spotify/state', (root,data,send,o)=>{
   const cover = url => spotifyCover(url, o);
-  const text = (name, artist) => h('div','sq-txt', h('div','sq-name',name || ''), artist ? h('div','sq-artist',artist) : null);
+  const text = (name, artist) => h('div','sq-txt', h('div','sq-name',musicText(name || '')), artist ? h('div','sq-artist',musicText(artist)) : null);
   const cur = data.current;
   root.classList.add('sq');
   root.append(h('div','sq-now' + (data.playing ? ' playing' : ''), cover(cur?.image),
     h('div','sq-txt', h('div','sq-label', t(cur ? 'w.nowPlaying' : 'w.nothingPlaying')),
-      cur ? h('div','sq-name',cur.name || '') : null, cur?.artist ? h('div','sq-artist',cur.artist) : null),
+      cur ? h('div','sq-name',musicText(cur.name || '')) : null, cur?.artist ? h('div','sq-artist',musicText(cur.artist)) : null),
     cur && o.controls !== false ? spotifyButtons(root, data, send) : null));
   if (!data.queue?.length) { root.append(h('div','deck-empty',t('w.queueEmpty'))); return; }
   root.append(h('div','sq-head',t('w.upNext')));
@@ -1113,12 +1114,12 @@ integrationWidget('media-queue', 'Spotify queue', 'spotify/state', (root,data,se
 const plexText = text => text === 'Add a Plex widget to an enabled page' ? tp('Add a Plex widget to an enabled page') : text === 'Add a Plex playlists widget to an enabled page' ? tp('Add a Plex playlists widget to an enabled page') : text;
 // Plex music (Caldera Amp): the same queue as above without covers. The agent passes on only an id, a name and an artist.
 integrationWidget('plex-queue', 'Plex queue', 'plex/state', (root,data,send)=>{
-  const text = (name, artist) => h('div','sq-txt', h('div','sq-name',name || ''), artist ? h('div','sq-artist',artist) : null);
+  const text = (name, artist) => h('div','sq-txt', h('div','sq-name',musicText(name || '')), artist ? h('div','sq-artist',musicText(artist)) : null);
   const cur = data.current;
   root.classList.add('sq');
   root.append(h('div','sq-now' + (data.playing ? ' playing' : ''),
     h('div','sq-txt', h('div','sq-label', t(cur ? 'w.nowPlaying' : 'w.nothingPlaying')),
-      cur ? h('div','sq-name',cur.name || '') : null, cur?.artist ? h('div','sq-artist',cur.artist) : null)));
+      cur ? h('div','sq-name',musicText(cur.name || '')) : null, cur?.artist ? h('div','sq-artist',musicText(cur.artist)) : null)));
   // a connected answer can still carry a reason for an empty queue (the player is playing from another server)
   if (!data.queue?.length) { root.append(h('div','deck-empty',(data.error ? plexText(data.error) : '') || t('w.queueEmpty'))); return; }
   root.append(h('div','sq-head',t('w.upNext')));
@@ -1137,12 +1138,12 @@ const spotifyLibraryText = text => ({
   'That item is no longer available; refresh the list': t('w.spl.gone'),
 })[text] || text;
 W['spotify-library'] = { needs: ['tick'], create(box, {o}) {
-  box.classList.add('control-deck'); box.append(h('div', 'w-title', o.title || en('Spotify library')));
+  box.classList.add('control-deck'); box.append(h('div', 'w-title', musicText(o.title || en('Spotify library'))));
   const tabs = h('div', 'spl-tabs'), root = h('div', 'deck-list sq'); box.append(tabs, root);
   let alive = true, view = 'playlists', playlist = null, items = [], page = 0, more = false, note = '', stamp = 0, wait = 0, shownAt = 0, seq = 0;
   const tab = (name, label) => { const b = button(label, () => { playlist = null; open(name); }); tabs.append(b); return [name, b]; };
   const tabButtons = [tab('playlists', t('w.spl.playlists')), tab('liked', t('w.spl.liked'))];
-  const text = item => h('div', 'sq-txt', h('div', 'sq-name', item.name || ''), item.artist ? h('div', 'sq-artist', item.artist) : null);
+  const text = item => h('div', 'sq-txt', h('div', 'sq-name', musicText(item.name || '')), item.artist ? h('div', 'sq-artist', musicText(item.artist)) : null);
   const play = (action, args) => { haptic(); integrationCommand('spotify/action/' + action, args).catch(e => toast(spotifyLibraryText(e?.message) || tp('The computer did not answer'), 'err')); };
   const query = n => {
     const q = new URLSearchParams({ view: playlist ? 'playlist' : view, page: String(n) });
