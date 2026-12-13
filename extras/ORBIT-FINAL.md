@@ -5,3 +5,7 @@ Base: a511f45e830699b0722a4ca19298475097f0e12b. Preserve page grids, saved setti
 Prior main build 49070485623 passed all jobs. Release 49070611548 failed only Android dependency fetch (5 Robolectric tests, not application assertion failures); applied the same canonical Maven endpoint and bounded fetch retry to full CI. No tests removed or skipped. GitHub Pages deploy 404: external repo configuration, irrelevant to signed desktop/phone release, left unchanged.
 
 Orbit Link remains a separate draft pending complete CI and physical validation. Stable release must use a green run for identical source. Version 0.11.5 / 80 reserved for this final polish unless already published; check release metadata before packaging.
+
+## Final Preferences + focused release
+- Base 435b86c; earlier complete build 49070485623 on a511f45 is the reusable native/metadata/transfer proof. Only the explicit presentation/CI paths may differ for 0.11.5/80. Affected UI tests and signed APK/DMG checks remain required. Browser install probes the real Chromium launch before resorting to apt; automatic Pages deployment is disabled only for the Orbit fork, manual dispatch remains available. No platform settings or billing changed.
+- Preferences: static optical canvas, sidebar, grouped surfaces, native-looking inputs, state chips, responsive mobile, reduced motion and both color schemes. Existing IDs, handlers, layout editor and translations remain. Updated the obsolete color-scheme expected palette and added visual assertions. CI and physical review pending.

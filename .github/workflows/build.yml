@@ -68,7 +68,14 @@ jobs:
           node-version: 22
       - name: Install Playwright
         working-directory: tools/ui-tests
-        run: npm ci && npx playwright install --with-deps chromium
+        run: |
+          npm ci
+          npx playwright install chromium
+          # Hosted Ubuntu normally already includes the runtime libraries. Only use apt when a real launch requires it.
+          if ! node -e 'const {chromium}=require("@playwright/test"); (async()=>{const b=await chromium.launch({headless:true}); await b.close()})().catch(e=>{console.error(e);process.exit(1)})'; then
+            npx playwright install-deps chromium
+            node -e 'const {chromium}=require("@playwright/test"); (async()=>{const b=await chromium.launch({headless:true}); await b.close()})().catch(e=>{console.error(e);process.exit(1)})'
+          fi
       - name: Run the tests against the web demo
         working-directory: tools/ui-tests
         run: npx playwright test

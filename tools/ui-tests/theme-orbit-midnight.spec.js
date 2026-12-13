@@ -85,3 +85,19 @@ test('Orbit notifications stay within compact screens, keep semantic actions and
   await page.emulateMedia({reducedMotion:'reduce'});
   await expect(page.locator('.toast').first()).toHaveCSS('transition-duration','0s');
 });
+
+ test('Orbit Preferences has optical surfaces and a responsive existing settings index', async ({page})=>{
+  await page.setViewportSize({width:1280,height:800});
+  await page.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});
+  await page.goto('/settings/#s/device/display');
+  await expect(page.locator('#nav')).toBeVisible();
+  await expect(page.locator('#nav')).toHaveCSS('border-radius','22px');
+  await expect(page.locator('#nav')).toHaveCSS('background-image',/linear-gradient/);
+  await expect(page.locator('#general .card:visible')).toHaveCount(1);
+  await expect(page.locator('#general .card:visible')).toHaveCSS('background-image',/linear-gradient/);
+  await expect(page.locator('#hdr')).toHaveCSS('backdrop-filter','none');
+  await page.setViewportSize({width:390,height:844});
+  await expect(page.locator('#nav')).toHaveCSS('border-radius','18px');
+  await expect(page.locator('#idxFilter')).toBeVisible();
+  await expect(page.locator('#general .card:visible')).toBeVisible();
+ });

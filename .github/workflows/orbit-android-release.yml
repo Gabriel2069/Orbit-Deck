@@ -135,6 +135,18 @@ jobs:
               if not changed <= allowed or 'android/app/src/main/assets/www/appearance.css' not in changed:
                   raise SystemExit('Unexpected source changes: '+str(changed-allowed))
               print('Reusing 2000 passing UI checks and successful native jobs; focused fader regression tests required.')
+          elif run_id == '49070485623':
+              # Exact previously successful main revision. Reuse only untouched native code,
+              # metadata and transfer checks; changed presentation gets its own browser gate below.
+              if tested != 'a511f45e830699b0722a4ca19298475097f0e12b' or run['head_branch'] != 'main' or run['event'] != 'push' or run['conclusion'] != 'success' or not required <= passed:
+                  raise SystemExit('Unexpected Orbit 0.11.5 baseline')
+              if (os.environ['RELEASE_VERSION'],os.environ['RELEASE_CODE']) != ('0.11.5','80'):
+                  raise SystemExit('Focused approval only applies to 0.11.5 / 80')
+              changed = set(subprocess.check_output(['git','diff','--name-only',tested,os.environ['GITHUB_SHA']],text=True).splitlines())
+              allowed = {'agent/PhoneBox.Agent/settings.html','android/app/src/main/assets/www/orbit.css','tools/ui-tests/color-scheme.spec.js','tools/ui-tests/theme-orbit-midnight.spec.js','.github/workflows/build.yml','.github/workflows/orbit-android-release.yml','.github/workflows/pages.yml','extras/ORBIT-FINAL.md'}
+              if not changed <= allowed:
+                  raise SystemExit('Unexpected source changes: '+str(changed-allowed))
+              print('Native code, metadata and transfer unchanged; reuse the prior successful build. Retest affected browser surfaces; signed packages still built and checked.')
           else:
               if run['conclusion'] != 'success' or not required <= passed:
                   raise SystemExit('All required successful jobs missing: '+str(required-passed))
@@ -142,13 +154,20 @@ jobs:
               print('Reusing approved CI', run_id, tested, '; all application source is identical')
           PY
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
-        if: inputs.approved_run == '49057708636'
+        if: inputs.approved_run == '49057708636' || inputs.approved_run == '49070485623'
         with:
           node-version: 22
       - name: Install Playwright for targeted verification
-        if: inputs.approved_run == '49057708636'
+        if: inputs.approved_run == '49057708636' || inputs.approved_run == '49070485623'
         working-directory: tools/ui-tests
-        run: npm ci && npx playwright install --with-deps chromium
+        run: |
+          npm ci
+          npx playwright install chromium
+          # Hosted Ubuntu normally already includes the runtime libraries. Only use apt when a real launch requires it.
+          if ! node -e 'const {chromium}=require("@playwright/test"); (async()=>{const b=await chromium.launch({headless:true}); await b.close()})().catch(e=>{console.error(e);process.exit(1)})'; then
+            npx playwright install-deps chromium
+            node -e 'const {chromium}=require("@playwright/test"); (async()=>{const b=await chromium.launch({headless:true}); await b.close()})().catch(e=>{console.error(e);process.exit(1)})'
+          fi
       - name: Revalidate big microphone fader and Orbit theme
         if: inputs.approved_run == '49057708636'
         working-directory: tools/ui-tests
@@ -156,6 +175,13 @@ jobs:
           CI: '1'
         run: |
           npx playwright test controls.spec.js controls-side.spec.js appearance.spec.js theme-orbit-midnight.spec.js --retries=0 --workers=2
+      - name: Revalidate Orbit appearance and settings
+        if: inputs.approved_run == '49070485623'
+        working-directory: tools/ui-tests
+        env:
+          CI: '1'
+        run: |
+          npx playwright test 'settings' 'theme-orbit-midnight' 'color-scheme' 'appearance' 'navigation' 'bridge-overview' 'page-bar' 'page-dots' 'page-buttons' 'pagebar-tight' 'controls' 'session-toasts' 'computer-notifications-panel' 'github-notifications' 'offline-approvals' 'update-changelog' 'open-on-phone-pick' 'integration' 'i18n' 'grid' 'layout-widget-swap' --workers=2
   build:
     needs: [checks, reuse]
     if: ${{ always() && !cancelled() && github.event_name == 'workflow_dispatch' && github.repository == 'Gabriel2069/phonebox' && github.ref == 'refs/heads/main' && ((needs.checks.result == 'success' && needs.reuse.result == 'skipped') || (needs.checks.result == 'skipped' && needs.reuse.result == 'success')) }}

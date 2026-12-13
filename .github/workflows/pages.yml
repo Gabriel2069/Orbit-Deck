@@ -18,6 +18,9 @@ concurrency:
 
 jobs:
   deploy:
+    # The personal Orbit fork distributes native installers, not a public web demo.
+    # A deliberate manual dispatch remains available if Pages is configured later.
+    if: github.repository != 'Gabriel2069/phonebox' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
