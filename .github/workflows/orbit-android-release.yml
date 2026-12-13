@@ -1,9 +1,9 @@
-name: Orbit Desk Mac and Android release
+name: Orbit Deck Mac and Android release
 on:
   workflow_run:
-    workflows: [Orbit localization repair]
+    workflows: [build]
     types: [completed]
-    branches: [orbit/liquid-glass-v05]
+    branches: [orbit/deck-identity]
   workflow_dispatch:
     inputs:
       version:
@@ -25,9 +25,9 @@ concurrency:
   group: orbit-android-release
   cancel-in-progress: false
 jobs:
-  # One-shot, explicitly authorized release candidate. No untrusted checkout or artifacts.
+  # Exact integrated candidate, gated on all full-CI jobs; no privileged checkout of PR code.
   auto_release_0113:
-    if: github.repository == 'Gabriel2069/phonebox' && github.event_name == 'workflow_run' && github.event.workflow_run.head_sha == '24800fa8d16bad5362f490b7d0ef5f8db8f04678' && github.event.workflow_run.conclusion == 'success'
+    if: github.repository == 'Gabriel2069/phonebox' && github.event_name == 'workflow_run' && github.event.workflow_run.head_sha == '5862c18bbf81bdc39e18b97237996ddbb62cd330' && github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -39,12 +39,12 @@ jobs:
           ref: main
           fetch-depth: 0
           persist-credentials: false
-      - name: Verify exact approved revision, integrate and dispatch signed release
+      - name: Integrate exact fully tested release and dispatch signed builds
         env:
           GH_TOKEN: ${{ github.token }}
           APPROVED_RUN: ${{ github.event.workflow_run.id }}
-          APPROVED_SHA: 24800fa8d16bad5362f490b7d0ef5f8db8f04678
-          ORIGINAL_BASE: 1f216688db9e26e085c9988d071e6c7522682b5b
+          APPROVED_SHA: 5862c18bbf81bdc39e18b97237996ddbb62cd330
+          ORIGINAL_BASE: 331b8cf71b21c44119c303f3e9b2ddabd1842aa4
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -54,35 +54,21 @@ jobs:
           def api(path, *args):
               return json.loads(subprocess.check_output(['gh','api',f'repos/{repo}/{path}',*args],text=True))
           run = api(f'actions/runs/{run_id}')
-          if (run['status'],run['conclusion'],run['path'],run['head_sha'],run['head_branch'],run['event'],run.get('head_repository',{}).get('full_name')) != ('completed','success','.github/workflows/orbit-localization-check.yml',tested,'orbit/liquid-glass-v05','push',repo):
-              raise SystemExit('Exact approved focused run required')
-          # The original immutable CI run passed 1998/1999 browser tests and every other job.
-          # Its only failure was untranslated Orbit settings. Require the exact repaired tree
-          # and a successful targeted localization/settings run, not a generic failed-run bypass.
-          prior = api('actions/runs/49033278370')
-          if (prior['status'],prior['conclusion'],prior['path'],prior['head_sha']) != ('completed','failure','.github/workflows/build.yml','b0153606851138cb61a472518146ab8749967e11'):
-              raise SystemExit('Unexpected prior run')
-          required={'Android panel (APK)','Agent (osx-arm64)','Release metadata','Artifact transfer contract / upload','Artifact transfer contract / download'}
-          prior_jobs=api('actions/runs/49033278370/jobs?filter=latest&per_page=100')['jobs']
-          if {j['name'] for j in prior_jobs if j['status']=='completed' and j['conclusion']=='success'} != required or {j['name'] for j in prior_jobs if j['conclusion']!='success'} != {'UI tests (panel and settings in a browser)'}:
-              raise SystemExit('Unexpected prior job results')
-          allowed={'agent/PhoneBox.Agent/settings.html','android/app/src/main/assets/www/locale-zz-colorscheme.js','.github/workflows/orbit-localization-check.yml'}
-          subprocess.run(['git','fetch','origin','orbit/liquid-glass-v05'],check=True)
-          if set(subprocess.check_output(['git','diff','--name-only','b0153606851138cb61a472518146ab8749967e11','24800fa8d16bad5362f490b7d0ef5f8db8f04678'],text=True).splitlines()) != allowed:
-              raise SystemExit('Unexpected repair scope')
+          if (run['status'],run['conclusion'],run['path'],run['head_sha'],run['head_branch'],run['event'],run.get('head_repository',{}).get('full_name')) != ('completed','success','.github/workflows/build.yml',tested,'orbit/deck-identity','pull_request',repo):
+              raise SystemExit('Exact successful CI required')
+          required={'Android panel (APK)','UI tests (panel and settings in a browser)','Agent (osx-arm64)','Release metadata','Artifact transfer contract / upload','Artifact transfer contract / download'}
           jobs=api(f'actions/runs/{run_id}/jobs?filter=latest&per_page=100')['jobs']
-          if not any(j['name']=='Orbit localization and settings regression' and j['status']=='completed' and j['conclusion']=='success' for j in jobs):
-              raise SystemExit('Missing focused approval')
-          pr=api('pulls/2')
-          if pr['head']['sha']!=tested or pr['head']['repo']['full_name']!=repo or pr['base']['ref']!='main':
-              raise SystemExit('Unexpected PR revision')
-          if pr['draft']: raise SystemExit('PR must be ready for review')
+          passed={j['name'] for j in jobs if j['status']=='completed' and j['conclusion']=='success'}
+          if not required <= passed: raise SystemExit('Missing required jobs: '+str(required-passed))
+          pr=api('pulls/3')
+          if pr['head']['sha']!=tested or pr['head']['repo']['full_name']!=repo or pr['base']['ref']!='main' or pr['draft']:
+              raise SystemExit('Unexpected PR revision or state')
           if not pr['merged']:
               if pr['state']!='open': raise SystemExit('PR is not open')
               current=api('branches/main')['commit']['sha']
               subprocess.run(['git','fetch','origin','main'],check=True)
               subprocess.run(['git','diff','--exit-code',base,current,'--','.',':(exclude).github/workflows/orbit-android-release.yml'],check=True)
-              merge=api('pulls/2/merge','-X','PUT','-f','sha='+tested,'-f','merge_method=merge','-f','commit_title=Orbit Midnight 0.11.3: approved Liquid Glass revision')
+              merge=api('pulls/3/merge','-X','PUT','-f','sha='+tested,'-f','merge_method=merge','-f','commit_title=Orbit Deck 0.11.3: approved identity and Liquid Glass')
               if not merge.get('merged'): raise SystemExit('Merge not confirmed')
           current=api('branches/main')['commit']['sha']
           subprocess.run(['git','fetch','origin','main'],check=True)
@@ -124,34 +110,15 @@ jobs:
               raise SystemExit('Invalid tested revision')
           if run.get('head_repository', {}).get('full_name') != repo:
               raise SystemExit('CI must originate in this repository')
-          if (run['status'],run['conclusion'],run['path'],tested,run['event']) == ('completed','success','.github/workflows/orbit-localization-check.yml','24800fa8d16bad5362f490b7d0ef5f8db8f04678','push'):
-              # The original immutable CI run passed 1998/1999 browser tests and every other job.
-              # Its only failure was untranslated Orbit settings. Require the exact repaired tree
-              # and a successful targeted localization/settings run, not a generic failed-run bypass.
-              def relative_api(path): return api(f'repos/{repo}/{path}')
-              prior = relative_api('actions/runs/49033278370')
-              if (prior['status'],prior['conclusion'],prior['path'],prior['head_sha']) != ('completed','failure','.github/workflows/build.yml','b0153606851138cb61a472518146ab8749967e11'):
-                  raise SystemExit('Unexpected prior run')
-              required={'Android panel (APK)','Agent (osx-arm64)','Release metadata','Artifact transfer contract / upload','Artifact transfer contract / download'}
-              prior_jobs=relative_api('actions/runs/49033278370/jobs?filter=latest&per_page=100')['jobs']
-              if {j['name'] for j in prior_jobs if j['status']=='completed' and j['conclusion']=='success'} != required or {j['name'] for j in prior_jobs if j['conclusion']!='success'} != {'UI tests (panel and settings in a browser)'}:
-                  raise SystemExit('Unexpected prior job results')
-              allowed={'agent/PhoneBox.Agent/settings.html','android/app/src/main/assets/www/locale-zz-colorscheme.js','.github/workflows/orbit-localization-check.yml'}
-              if set(subprocess.check_output(['git','diff','--name-only','b0153606851138cb61a472518146ab8749967e11','24800fa8d16bad5362f490b7d0ef5f8db8f04678'],text=True).splitlines()) != allowed:
-                  raise SystemExit('Unexpected repair scope')
-              jobs=relative_api(f'actions/runs/{run_id}/jobs?filter=latest&per_page=100')['jobs']
-              if not any(j['name']=='Orbit localization and settings regression' and j['status']=='completed' and j['conclusion']=='success' for j in jobs):
-                  raise SystemExit('Missing focused approval')
-          else:
-              if (run['status'], run['conclusion'], run['path']) != ('completed', 'success', '.github/workflows/build.yml'):
-                  raise SystemExit('An approved build.yml run is required')
-              if run['event'] not in ('pull_request','push','workflow_dispatch'):
-                  raise SystemExit('Unexpected CI event')
-              jobs = api(f'repos/{repo}/actions/runs/{run_id}/jobs?filter=latest&per_page=100')
-              required = {'Android panel (APK)', 'UI tests (panel and settings in a browser)', 'Agent (osx-arm64)', 'Release metadata', 'Artifact transfer contract / upload', 'Artifact transfer contract / download'}
-              passed = {j['name'] for j in jobs['jobs'] if j['status'] == 'completed' and j['conclusion'] == 'success'}
-              if not required <= passed:
-                  raise SystemExit('Required successful jobs missing: ' + str(required - passed))
+          if (run['status'], run['conclusion'], run['path']) != ('completed', 'success', '.github/workflows/build.yml'):
+              raise SystemExit('An approved build.yml run is required')
+          if run['event'] not in ('pull_request','push','workflow_dispatch'):
+              raise SystemExit('Unexpected CI event')
+          jobs = api(f'repos/{repo}/actions/runs/{run_id}/jobs?filter=latest&per_page=100')
+          required = {'Android panel (APK)', 'UI tests (panel and settings in a browser)', 'Agent (osx-arm64)', 'Release metadata', 'Artifact transfer contract / upload', 'Artifact transfer contract / download'}
+          passed = {j['name'] for j in jobs['jobs'] if j['status'] == 'completed' and j['conclusion'] == 'success'}
+          if not required <= passed:
+              raise SystemExit('Required successful jobs missing: ' + str(required - passed))
           subprocess.run(['git','merge-base','--is-ancestor',tested,os.environ['GITHUB_SHA']],check=True)
           subprocess.run(['git','diff','--exit-code',tested,os.environ['GITHUB_SHA'],'--','.',':(exclude).github/workflows/orbit-android-release.yml'],check=True)
           print('Reusing approved CI', run_id, tested, '; all application source is identical')
@@ -190,7 +157,7 @@ jobs:
               tag = r['tagName'].removeprefix('v')
               if re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', tag) and tuple(map(int, tag.split('.'))) >= tuple(map(int,v.split('.'))):
                   raise SystemExit('Version is not newer than existing release')
-              m = re.fullmatch(r'Orbit Desk [0-9.]+ \(Android ([0-9]+)\)', r['name'])
+              m = re.fullmatch(r'Orbit (?:Desk|Deck) [0-9.]+ \(Android ([0-9]+)\)', r['name'])
               if m and int(c) <= int(m[1]): raise SystemExit('Increase versionCode above previous Orbit release')
           s = re.sub(r'versionName = "[0-9.]+"', f'versionName = "{v}"', s, count=1)
           s = re.sub(r'versionCode = [0-9]+', f'versionCode = {c}', s, count=1)
@@ -303,5 +270,5 @@ jobs:
           sha256sum -c "SHA256SUMS-$VERSION.txt"
           gh release create "v$VERSION" "PhoneBox-$VERSION.apk" "PhoneBox-$VERSION-osx-arm64.dmg" "SHA256SUMS-$VERSION.txt" \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
-            --title "Orbit Desk $VERSION (Android $VERSION_CODE)" \
-            --notes 'Orbit Desk for Mac Apple Silicon and Android. Both packages use permanent personal signing identities. The first migration may require manual installation and renewed macOS Accessibility permission. No Apple Developer ID or notarization.'
+            --title "Orbit Deck $VERSION (Android $VERSION_CODE)" \
+            --notes 'Orbit Deck: approved Liquid Glass and new identity for Mac Apple Silicon and Android. Both packages use permanent personal signing identities. The first migration may require manual installation and renewed macOS Accessibility permission. No Apple Developer ID or notarization.'
