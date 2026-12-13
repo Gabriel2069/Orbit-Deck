@@ -13,7 +13,9 @@ internal sealed class OrbitLink
     private bool _approved, _active, _left = true, _polling, _tapRunning, _pressed;
     private int _width, _height;
     private long _expires, _lease;
-    private double _x, _y;
+    private double _x, _y, _minX, _maxX;
+    private long _nextDisplays, _nextSafetyCheck;
+    private readonly uint[] _displays = new uint[32];
     private TaskCompletionSource<bool>? _wake;
     private long Now => Environment.TickCount64;
     private bool Valid => _secret is not null && Now < _expires && Now < _lease;
@@ -43,6 +45,7 @@ internal sealed class OrbitLink
         {
             if (!OperatingSystem.IsMacOS() || !Valid || _approved || _tapRunning || code != _code || side is not ("left" or "right") || AXIsProcessTrusted()==0 || MacSessionLock.IsLocked()!=false) return false;
             _left=side=="left"; _approved=true; _expires=Now+30*60*1000; _tapRunning=true;
+            _nextDisplays=0; _nextSafetyCheck=0;
             new Thread(RunTap) { IsBackground=true, Name="Orbit Link" }.Start();
             _wake?.TrySetResult(true);
             return true;
@@ -116,7 +119,15 @@ internal sealed class OrbitLink
             CGEventTapEnable(tap,true);
             while(true)
             {
-                lock(_gate) { if(!Valid || !_approved || MacSessionLock.IsLocked()!=false || AXIsProcessTrusted()==0) break; }
+                lock(_gate)
+                {
+                    if(!Valid || !_approved) break;
+                    if(Now>=_nextSafetyCheck)
+                    {
+                        _nextSafetyCheck=Now+200;
+                        if(MacSessionLock.IsLocked()!=false || AXIsProcessTrusted()==0 || IsSecureEventInputEnabled()) break;
+                    }
+                }
                 CFRunLoopRunInMode(mode,0.2,true);
             }
         }
@@ -147,12 +158,15 @@ internal sealed class OrbitLink
                     if((flags & 0x1e0000UL)!=0 || CGEventSourceButtonState(1,0) || CGEventSourceButtonState(1,1)) return ev;
                     var p=CGEventGetLocation(ev);
                     var dx=CGEventGetIntegerValueField(ev,4);
-                    var ids=new uint[32];
-                    if(CGGetActiveDisplayList((uint)ids.Length,ids,out var count)!=0 || count==0) return ev;
-                    double min=double.PositiveInfinity,max=double.NegativeInfinity;
-                    for(int i=0;i<Math.Min(count,(uint)ids.Length);i++) { var r=CGDisplayBounds(ids[i]); min=Math.Min(min,r.X); max=Math.Max(max,r.X+r.W); }
-                    if(!AtEdge(_left,p.X,dx,min,max)) return ev;
-                    if(MacSessionLock.IsLocked()!=false) { StopLocked(); return ev; }
+                    if(Now>=_nextDisplays)
+                    {
+                        _nextDisplays=Now+1000;
+                        _minX=double.PositiveInfinity; _maxX=double.NegativeInfinity;
+                        if(CGGetActiveDisplayList((uint)_displays.Length,_displays,out var count)!=0 || count==0) { StopLocked(); return ev; }
+                        for(int i=0;i<Math.Min(count,(uint)_displays.Length);i++) { var r=CGDisplayBounds(_displays[i]); _minX=Math.Min(_minX,r.X); _maxX=Math.Max(_maxX,r.X+r.W); }
+                    }
+                    if(!AtEdge(_left,p.X,dx,_minX,_maxX)) return ev;
+                    if(MacSessionLock.IsLocked()!=false || IsSecureEventInputEnabled()) { StopLocked(); return ev; }
                     _active=true; _x=_left?_width-2:1; _y=_height/2.0;
                     Enqueue(new("move",_x,_y)); return 0;
                 }
@@ -176,11 +190,12 @@ internal sealed class OrbitLink
                 if(type==22) { Enqueue(new("scroll",_x,_y,(int)Math.Clamp(-CGEventGetIntegerValueField(ev,11)*18,-240,240))); return 0; }
                 if(type==10)
                 {
-                    if(MacSessionLock.IsLocked()!=false || (CGEventGetFlags(ev)&0x1c0000UL)!=0) { StopLocked(); return ev; }
+                    if(MacSessionLock.IsLocked()!=false || IsSecureEventInputEnabled() || (CGEventGetFlags(ev)&0x1c0000UL)!=0) { StopLocked(); return ev; }
                     var key=(int)CGEventGetIntegerValueField(ev,9);
                     var chars=new ushort[20];
                     CGEventKeyboardGetUnicodeString(ev,(nuint)chars.Length,out var length,chars);
-                    var text=new string(chars.Take((int)Math.Min(length,(nuint)chars.Length)).Select(c=>(char)c).ToArray());
+                    var count=(int)(length>(nuint)chars.Length?(nuint)chars.Length:length);
+                    var text=new string(chars.Take(count).Select(c=>(char)c).ToArray());
                     Enqueue(new("key",Text:text,Key:key)); return 0;
                 }
                 if(type==11 || type==3 || type==4 || type==7 || type==25 || type==26 || type==27) return 0;
@@ -211,4 +226,6 @@ internal sealed class OrbitLink
     [DllImport(CF,CharSet=CharSet.Ansi)] private static extern nint CFStringCreateWithCString(nint allocator,string text,uint encoding);
     [DllImport(CF)] private static extern void CFRelease(nint value);
     [DllImport(AX)] private static extern byte AXIsProcessTrusted();
+    [DllImport("/System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/HIToolbox.framework/Versions/A/HIToolbox")]
+    [return:MarshalAs(UnmanagedType.U1)] private static extern bool IsSecureEventInputEnabled();
 }
