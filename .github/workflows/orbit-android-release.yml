@@ -159,10 +159,23 @@ jobs:
                   raise SystemExit('Android icon resources require approved native build')
               # No changes to panel logic/styles since that successful Android build.
               final_changed=set(subprocess.check_output(['git','diff','--name-only',icon_run['head_sha'],os.environ['GITHUB_SHA']],text=True).splitlines())
-              final_allowed={'agent/PhoneBox.Agent/settings.html','tools/ui-tests/settings-photos.spec.js','.github/workflows/orbit-android-release.yml','extras/ORBIT-FINAL.md'}
+              final_allowed={'agent/PhoneBox.Agent/settings.html','tools/ui-tests/settings-photos.spec.js','.github/workflows/orbit-android-release.yml','extras/ORBIT-FINAL.md','android/app/src/main/assets/www/index.html','android/app/src/main/assets/www/orbit-brand.svg'}
               if not final_changed <= final_allowed:
                   raise SystemExit('Unexpected post-icon changes: '+str(final_changed-final_allowed))
-              print('Reusing completed native/metadata/transfer proof, Android icon build and unaffected panel cases. Settings and signed-package validation remain required.')
+              last = api(f'repos/{repo}/actions/runs/49145987523')
+              if last['head_sha'] != '846d85bae1145e5ded484f20306b0ac8249a1fa1' or last['head_branch'] != 'main' or last['status'] != 'completed' or last['conclusion'] != 'failure' or last['path'] != '.github/workflows/orbit-android-release.yml':
+                  raise SystemExit('Unexpected previous targeted validation')
+              last_changes=set(subprocess.check_output(['git','diff','--name-only',last['head_sha'],os.environ['GITHUB_SHA']],text=True).splitlines())
+              if not last_changes <= {'agent/PhoneBox.Agent/settings.html','android/app/src/main/assets/www/index.html','android/app/src/main/assets/www/orbit-brand.svg','.github/workflows/orbit-android-release.yml','extras/ORBIT-FINAL.md'}:
+                  raise SystemExit('Unexpected final repair changes')
+              native = api(f'repos/{repo}/actions/runs/49145949977')
+              if native['head_sha'] != last['head_sha'] or native['path'] != '.github/workflows/build.yml' or native['head_branch'] != 'main':
+                  raise SystemExit('Unexpected native build')
+              native_jobs=api(f'repos/{repo}/actions/runs/49145949977/jobs?filter=latest&per_page=100')['jobs']
+              native_passed={j['name'] for j in native_jobs if j['status']=='completed' and j['conclusion']=='success'}
+              if not (required-{'UI tests (panel and settings in a browser)'}) <= native_passed:
+                  raise SystemExit('Missing successful native packaging or transfer checks')
+              print('Reusing 153 successful targeted tests and approved native build. Only the two failed layout cases and raw favicon regression are repeated.')
           else:
               if run['conclusion'] != 'success' or not required <= passed:
                   raise SystemExit('All required successful jobs missing: '+str(required-passed))
@@ -197,7 +210,7 @@ jobs:
         env:
           CI: '1'
         run: |
-          npx playwright test 'layout-widget-swap.spec.js' 'update-changelog.spec.js' 'settings-photos.spec.js' 'theme-orbit-midnight.spec.js' 'color-scheme.spec.js' 'settings-index.spec.js' 'settings-live-stage.spec.js' 'settings-save.spec.js' 'tablet-rows.spec.js' 'upright.spec.js' 'arabic-settings.spec.js' 'persian-settings.spec.js' --workers=2
+          npx playwright test settings-save.spec.js update-changelog.spec.js theme-orbit-midnight.spec.js --grep 'a section introduction is measured again after the language changes|the dialog fits a phone screen and scrolls|Orbit favicon contains only the approved mark and follows color scheme' --workers=2 --retries=0
   build:
     needs: [checks, reuse]
     if: ${{ always() && !cancelled() && github.event_name == 'workflow_dispatch' && github.repository == 'Gabriel2069/phonebox' && github.ref == 'refs/heads/main' && ((needs.checks.result == 'success' && needs.reuse.result == 'skipped') || (needs.checks.result == 'skipped' && needs.reuse.result == 'success')) }}

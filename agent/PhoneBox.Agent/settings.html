@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Orbit Deck Settings</title>
-<link rel="icon" type="image/svg+xml" href="/orbit-icon.svg?v=116">
+<link rel="icon" type="image/svg+xml" href="/orbit-icon.svg?v=117">
 <script>
 // Apply the saved color scheme before the first paint so the page doesn't flash the wrong one.
 try { const t = localStorage.getItem('pb-color-scheme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (_) {}
@@ -723,6 +723,19 @@ section > .lead { max-width:78ch; line-height:1.5; margin-bottom:18px; }
   .console-row textarea,.console-row .console-dial { grid-column:1 / -1; }
   .cam-row,.feed-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .cam-row .cal-url,.feed-row .cal-url { grid-column:1 / -1; }
+}
+@media(max-width:360px) {
+  .layout { width:100%; padding-inline:8px; }
+  #hdr { width:100%; overflow-wrap:anywhere; }
+  #hdr .btn { white-space:normal; min-width:0; }
+  #nav { max-width:100%; }
+  main { max-width:100%; overflow-x:auto; }
+  #general .card { padding-inline:12px; max-width:100%; }
+  #general .card :is(input,select,textarea,button,img,iframe) { max-width:100%; }
+  #general .card .row > * { min-width:0; max-width:100%; }
+  #general .card .btn { white-space:normal; overflow-wrap:anywhere; }
+  #general .card .grid2 { grid-template-columns:minmax(0,1fr); }
+  .modal-box { width:100%; }
 }
 @media(prefers-reduced-motion:reduce) {
   #hdr,#nav,.card,.modal-box,.btn,.icon-btn,.seg button,.switch span,.switch span::after { transition:none!important; animation:none!important; }
@@ -7813,9 +7826,13 @@ window.addEventListener('beforeunload', (e) => { if (!$('save').disabled) { e.pr
 // long intro paragraphs show two lines; a click (or Enter) opens the rest
 function fitLeads() {
   document.querySelectorAll('section > .lead').forEach((p) => {
+    const wasOpen = p.classList.contains('open');
+    // Measure only the text, without the old disclosure chevron contributing to scrollHeight.
+    p.classList.remove('long', 'open');
     p.classList.add('clamp');
-    const long = p.classList.contains('open') || p.scrollHeight > p.clientHeight + 1;
+    const long = p.scrollHeight > p.clientHeight + 1;
     p.classList.toggle('long', long);
+    p.classList.toggle('open', long && wasOpen);
     if (long) { p.tabIndex = 0; p.setAttribute('role', 'button'); p.setAttribute('aria-expanded', String(p.classList.contains('open'))); }
     else { p.removeAttribute('tabindex'); p.removeAttribute('role'); p.removeAttribute('aria-expanded'); }
     if (!p.dataset.wired) {
