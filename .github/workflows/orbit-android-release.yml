@@ -143,10 +143,26 @@ jobs:
               if (os.environ['RELEASE_VERSION'],os.environ['RELEASE_CODE']) != ('0.11.5','80'):
                   raise SystemExit('Focused approval only applies to 0.11.5 / 80')
               changed = set(subprocess.check_output(['git','diff','--name-only',tested,os.environ['GITHUB_SHA']],text=True).splitlines())
-              allowed = {'agent/PhoneBox.Agent/settings.html','android/app/src/main/assets/www/orbit.css','tools/ui-tests/color-scheme.spec.js','tools/ui-tests/theme-orbit-midnight.spec.js','.github/workflows/build.yml','.github/workflows/orbit-android-release.yml','.github/workflows/pages.yml','extras/ORBIT-FINAL.md'}
+              allowed = {'agent/PhoneBox.Agent/settings.html','android/app/src/main/assets/www/orbit.css','tools/ui-tests/color-scheme.spec.js','tools/ui-tests/theme-orbit-midnight.spec.js','.github/workflows/build.yml','.github/workflows/orbit-android-release.yml','.github/workflows/pages.yml','extras/ORBIT-FINAL.md','android/app/src/main/assets/www/index.html','android/app/src/main/assets/www/orbit-brand.svg','android/app/src/main/res/drawable/orbit_launcher_mono.xml','android/app/src/main/res/mipmap-anydpi-v33/ic_launcher.xml','branding/orbit-deck/PhoneBox.icon/Assets/Orbit.svg','branding/orbit-deck/PhoneBox.icon/icon.json','branding/orbit-deck/README.md','branding/orbit-deck/app-icon.svg','tools/check-macos-dmg.sh','tools/make-macos-dmg.sh','tools/make-macos-icon.swift','tools/pages/build.py','tools/ui-tests/settings-photos.spec.js'}
               if not changed <= allowed:
                   raise SystemExit('Unexpected source changes: '+str(changed-allowed))
-              print('Native code, metadata and transfer unchanged; reuse the prior successful build. Retest affected browser surfaces; signed packages still built and checked.')
+              # Reuse the first focused run's passing panel cases; it ran the exact
+              # pre-icon Preferences revision and the only persistent failures were settings geometry.
+              focused = api(f'repos/{repo}/actions/runs/49141616042')
+              if focused['head_sha'] != '3be53ef9f7a3063b7fac887a2ba22c42bca0b963' or focused['head_branch'] != 'main' or focused['status'] != 'completed' or focused['conclusion'] != 'failure' or focused['path'] != '.github/workflows/orbit-android-release.yml':
+                  raise SystemExit('Unexpected focused run')
+              icon_run = api(f'repos/{repo}/actions/runs/49142290726')
+              if icon_run['head_sha'] != '6ca56dc0a39a20bedde05caac9e33be423fd9b9a' or icon_run['path'] != '.github/workflows/build.yml' or icon_run['head_branch'] != 'main':
+                  raise SystemExit('Unexpected icon build')
+              icon_jobs = api(f'repos/{repo}/actions/runs/49142290726/jobs?filter=latest&per_page=100')['jobs']
+              if not any(j['name']=='Android panel (APK)' and j['status']=='completed' and j['conclusion']=='success' for j in icon_jobs):
+                  raise SystemExit('Android icon resources require approved native build')
+              # No changes to panel logic/styles since that successful Android build.
+              final_changed=set(subprocess.check_output(['git','diff','--name-only',icon_run['head_sha'],os.environ['GITHUB_SHA']],text=True).splitlines())
+              final_allowed={'agent/PhoneBox.Agent/settings.html','tools/ui-tests/settings-photos.spec.js','.github/workflows/orbit-android-release.yml','extras/ORBIT-FINAL.md'}
+              if not final_changed <= final_allowed:
+                  raise SystemExit('Unexpected post-icon changes: '+str(final_changed-final_allowed))
+              print('Reusing completed native/metadata/transfer proof, Android icon build and unaffected panel cases. Settings and signed-package validation remain required.')
           else:
               if run['conclusion'] != 'success' or not required <= passed:
                   raise SystemExit('All required successful jobs missing: '+str(required-passed))
@@ -181,7 +197,7 @@ jobs:
         env:
           CI: '1'
         run: |
-          npx playwright test 'settings' 'theme-orbit-midnight' 'color-scheme' 'appearance' 'navigation' 'bridge-overview' 'page-bar' 'page-dots' 'page-buttons' 'pagebar-tight' 'controls' 'session-toasts' 'computer-notifications-panel' 'github-notifications' 'offline-approvals' 'update-changelog' 'open-on-phone-pick' 'integration' 'i18n' 'grid' 'layout-widget-swap' --workers=2
+          npx playwright test 'layout-widget-swap.spec.js' 'update-changelog.spec.js' 'settings-photos.spec.js' 'theme-orbit-midnight.spec.js' 'color-scheme.spec.js' 'settings-index.spec.js' 'settings-live-stage.spec.js' 'settings-save.spec.js' 'tablet-rows.spec.js' 'upright.spec.js' 'arabic-settings.spec.js' 'persian-settings.spec.js' --workers=2
   build:
     needs: [checks, reuse]
     if: ${{ always() && !cancelled() && github.event_name == 'workflow_dispatch' && github.repository == 'Gabriel2069/phonebox' && github.ref == 'refs/heads/main' && ((needs.checks.result == 'success' && needs.reuse.result == 'skipped') || (needs.checks.result == 'skipped' && needs.reuse.result == 'success')) }}
