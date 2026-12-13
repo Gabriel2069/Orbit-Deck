@@ -4792,7 +4792,7 @@ export const streaming = () => streamOn && Date.now() - lastStateAt < 3000;
 // would take over, the 250 ms refresh and the periodic loads below all wait. Clocks, timers and alarms keep running.
 let appPaused = false;
 export const idle = () => appPaused || document.hidden;
-const orbitLinkPanel = installOrbitLink({native:!!bridge && !PREVIEW, headers:PANEL_HEADERS, icon, toast, idle});
+const orbitLinkPanel = installOrbitLink({native:!!bridge && !PREVIEW && location.hostname === 'appassets.androidplatform.net', headers:PANEL_HEADERS, icon, toast, idle});
 window.onAppPause = (paused) => {
   const was = idle();
   appPaused = !!paused;

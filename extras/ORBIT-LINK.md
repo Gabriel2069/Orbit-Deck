@@ -6,3 +6,6 @@ Base: a511f45e830699b0722a4ca19298475097f0e12b. Separate branch pending real mac
 
 ## Central controls
 The existing Galaxy All pages overview contains a full-width Orbit Link switch with off, connecting, pending, ready and active states. The status pill and the switch stop the same session. The native Orbit Deck menu bar shows the matching approval code, left/right approval choices, state and a stop action. No settings browser is needed for ordinary operation. A session still starts with a deliberate Galaxy request; the Mac menu never enables capture without that request. No new native helper, service or recurring polling while disabled. Browser tests and native device verification remain pending.
+
+## Final integration corrections
+Run 49072565574: Android and macOS passed; 2003 browser tests passed, two failed (settings translations and browser-only native stub). Removed redundant browser settings controls and local HTTP approval endpoints; native Mac menu is the only approval route. Gate actual Android asset origin, not just the presence of a stub bridge. Retest required; no physical sign-off yet.

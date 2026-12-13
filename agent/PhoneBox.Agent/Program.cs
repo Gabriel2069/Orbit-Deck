@@ -400,15 +400,6 @@ app.Map("/api/trackpad", (HttpContext ctx, IHostApplicationLifetime life) =>
 // Orbit Link is opt-in for one authenticated phone and one local approval. No input in PushStore or logs.
 var orbitLink = OrbitLink.Shared;
 app.Lifetime.ApplicationStopping.Register(orbitLink.Stop);
-app.MapGet("/api/orbit-link/status", (HttpContext ctx) =>
-    ctx.Connection.LocalPort == Port ? Results.Json(orbitLink.Status()) : Results.StatusCode(403));
-app.MapPost("/api/orbit-link/approve", (HttpContext ctx, string? code, string? side) =>
-    ctx.Connection.LocalPort == Port && orbitLink.Approve(code, side) ? Results.Ok() : Results.StatusCode(403));
-app.MapPost("/api/orbit-link/stop", (HttpContext ctx) =>
-{
-    if (ctx.Connection.LocalPort != Port) return Results.StatusCode(403);
-    orbitLink.Stop(); return Results.Ok();
-});
 bool OrbitPhone(HttpContext ctx) => gate.PhoneAllowed(ctx.Connection.LocalPort, ctx.Request.IsHttps,
     ctx.Request.Method, ctx.Request.Path, ctx.Request.Headers.Origin.ToString(),
     ctx.Request.Headers.Authorization.ToString(), ctx.Request.Headers["X-PhoneBox-Device"].ToString());
