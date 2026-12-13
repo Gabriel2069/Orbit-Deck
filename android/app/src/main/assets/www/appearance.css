@@ -139,3 +139,9 @@ body .w:not([data-widget-sliders]) input.deck-mic-big-slider::-webkit-slider-run
 body .w input.deck-mic-big-slider::-webkit-slider-thumb {
   margin: 0 0 0 -4px; box-sizing: border-box;
 }
+
+/* Compact microphone cards: reserve vertical travel instead of spending it on gaps. */
+@container (max-height: 100px) {
+  .deck-mic-big-list .deck-mic-big-content { gap: 3px; padding: 1px; }
+  .deck-mic-big-list .deck-mic-big-controls { min-height: 24px; }
+}

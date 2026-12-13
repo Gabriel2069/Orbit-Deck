@@ -14,42 +14,53 @@ async function show(page, type, options = {}, { w = 12, h = 6, x = 0, y = 0, wid
 async function verticalSliderCenters(page, slider) {
   // Measure actual native slider pixels. Distinct temporary colours remove wallpaper,
   // antialiasing and fractional clipping ambiguity without changing any geometry.
-  const image = (await slider.screenshot({ style: `
+  const paint = await page.addStyleTag({ content: `
     input.deck-mic-big-slider { background: #111 !important; }
     body .w input.deck-mic-big-slider::-webkit-slider-runnable-track { background: #f00 !important; }
     body .w input.deck-mic-big-slider::-webkit-slider-thumb { background: #0f0 !important; border-color: #0f0 !important; }
-  ` })).toString('base64');
-  const measured = await page.evaluate(async base64 => {
-    const img = new Image();
-    img.src = 'data:image/png;base64,' + base64;
-    await img.decode();
-    const canvas = document.createElement('canvas');
-    canvas.width = img.naturalWidth;
-    canvas.height = img.naturalHeight;
-    const context = canvas.getContext('2d');
-    context.drawImage(img, 0, 0);
-    const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
-    const measure = channel => {
-      const centers = [], widths = [];
-      for (let y = 0; y < canvas.height; y++) {
-        const xs = [];
-        for (let x = 0; x < canvas.width; x++) {
-          const i = (y * canvas.width + x) * 4;
-          if (pixels[i + channel] > 170 && [0, 1, 2].every(c => c === channel || pixels[i + c] < 80)) xs.push(x);
-        }
-        if (!xs.length) continue;
-        centers.push((xs[0] + xs[xs.length - 1]) / 2);
-        widths.push(xs[xs.length - 1] - xs[0] + 1);
+  ` });
+  let measured;
+  try {
+    await expect(async () => {
+      // Let the native range repaint before reading pixels; a transient capture is not a geometry verdict.
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const image = (await slider.screenshot({ animations: 'disabled' })).toString('base64');
+      measured = await page.evaluate(async base64 => {
+        const img = new Image();
+        img.src = 'data:image/png;base64,' + base64;
+        await img.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        const context = canvas.getContext('2d');
+        context.drawImage(img, 0, 0);
+        const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+        const measure = channel => {
+          const centers = [], widths = [];
+          for (let y = 0; y < canvas.height; y++) {
+            const xs = [];
+            for (let x = 0; x < canvas.width; x++) {
+              const i = (y * canvas.width + x) * 4;
+              if (pixels[i + channel] > 170 && [0, 1, 2].every(c => c === channel || pixels[i + c] < 80)) xs.push(x);
+            }
+            if (!xs.length) continue;
+            centers.push((xs[0] + xs[xs.length - 1]) / 2);
+            widths.push(xs[xs.length - 1] - xs[0] + 1);
+          }
+          return { rows: centers.length, width: Math.max(0, ...widths), center: centers.length ? centers.reduce((sum, value) => sum + value, 0) / centers.length : null };
+        };
+        return { track: measure(0), thumb: measure(1) };
+      }, image);
+      for (const [name, lo, hi] of [['track', 4, 10], ['thumb', 12, 20]]) {
+        expect(measured[name].rows, name + ' must be visible').toBeGreaterThanOrEqual(3);
+        expect(measured[name].width, name + ' rendered width').toBeGreaterThanOrEqual(lo);
+        expect(measured[name].width, name + ' rendered width').toBeLessThanOrEqual(hi);
+        expect(Number.isFinite(measured[name].center), name + ' center').toBe(true);
       }
-      return { rows: centers.length, width: Math.max(0, ...widths), center: centers.length ? centers.reduce((sum, value) => sum + value, 0) / centers.length : null };
-    };
-    return { track: measure(0), thumb: measure(1) };
-  }, image);
-  for (const [name, lo, hi] of [['track', 4, 10], ['thumb', 12, 20]]) {
-    expect(measured[name].rows, name + ' must be visible').toBeGreaterThanOrEqual(3);
-    expect(measured[name].width, name + ' rendered width').toBeGreaterThanOrEqual(lo);
-    expect(measured[name].width, name + ' rendered width').toBeLessThanOrEqual(hi);
-    expect(Number.isFinite(measured[name].center), name + ' center').toBe(true);
+      expect(Math.abs(measured.track.center - measured.thumb.center)).toBeLessThanOrEqual(1);
+    }).toPass({ timeout: 5000, intervals: [100, 250, 500] });
+  } finally {
+    await paint.evaluate(el => el.remove());
   }
   return { track: measured.track.center, thumb: measured.thumb.center };
 }
