@@ -5,6 +5,7 @@ import { designGrid, gridForViewport, hasUprightLayout, landscapePlace, placeWid
 import { W } from './registry.js';
 import './appearance.js';
 import { depthMotion } from './theme-depth.js';
+import { orbitMotion, orbitWallpaperTint } from './theme-orbit.js';
 import './tones.js';
 import { batteryReminder } from './battery-reminder.js';
 import { cached } from './widgets/helpers.js';
@@ -2479,7 +2480,7 @@ function pageLayout(page, viewport, designed) {
   return { cols: viewport.cols, rows: packed.rows, at: (w) => packed.pos.get(w) };
 }
 
-// Orbit appearance applies only to the imported Orbit kit, not arbitrary PhoneBox layouts.
+// Legacy Default theme keeps the imported kit's styling; the explicit Orbit theme covers all pages.
 const orbitPage = (p) => /^orbit-(day|rest|control|focus|mac|print|dev)$/.test(p.id || '') ||
   (p.widgets || []).some(w => /^orbit-(day|rest|control|focus|mac|print|dev)-\d+$/.test(w.id || '')) ||
   ({Hoje:'#AACED0', StandBy:'#FFBB99', 'Central de controle':'#A7C9F6', Foco:'#BDACDD', Mac:'#9ED2BB', 'Impressão 3D':'#EABD92', Desenvolvimento:'#B4BFF0'}[p.title] === String(p.appearance?.elementColor || '').toUpperCase());
@@ -2544,7 +2545,9 @@ export function buildLayout() {
     const sec = h('section', 'page', grid);
     if (pageAppearance.elementColor) sec.style.setProperty('--orbit-tint', pageAppearance.elementColor);
     sec.classList.toggle('orbit-page', orbitPage(p));
-    sec.classList.toggle('orbit-rest', orbitPage(p) && p.widgets.length === 1 && p.widgets[0].type === 'clock');
+    const clockOnly = p.widgets.length === 1 && p.widgets[0].type === 'clock';
+    sec.classList.toggle('orbit-clock-only', clockOnly);
+    sec.classList.toggle('orbit-rest', orbitPage(p) && clockOnly);
     // a page with a glass widget draws the glass mesh behind it (appearance.css); the other pages keep their background
     sec.classList.toggle('has-glass', glass);
     // a page's own picture (photo background "A picture for this page"): drawn once, dimmed, over the wallpaper.
@@ -2966,7 +2969,7 @@ export function frameSwipe(dir) {
 /** The width of one page: the pager's, which a docked side page bar makes narrower than the window. */
 const pageWidth = () => pager.clientWidth || window.innerWidth;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-export const scrollBehavior = () => eInk || reducedMotion.matches ? 'auto' : 'smooth';
+export const scrollBehavior = () => eInk || reducedMotion.matches || (cfg.display?.theme === 'orbit-midnight' && cfg.display?.orbitMotion === 'off') ? 'auto' : 'smooth';
 
 let rotAt = Date.now(); // when automatic rotation last counted from (its own step or any page change)
 export function goPage(i, instant = false) {
@@ -4308,6 +4311,7 @@ function loadWallpaper(rev) {
     if (!el) return;
     el.style.backgroundImage = `url("${url}")`;
     wallpaperRev = rev;
+    orbitWallpaperTint(img);
   };
   img.onerror = () => {
     if (wallpaperWant !== rev) return;
@@ -4320,7 +4324,7 @@ function applyWallpaper(w = {}) {
   const rev = cfg.wallpaperRev ?? null;
   let el = document.getElementById('wallpaper');
   document.body.classList.toggle('has-wallpaper', rev != null);
-  if (rev == null) { el?.remove(); wallpaperRev = wallpaperWant = null; clearTimeout(wallpaperRetry); wallpaperWait = 0; return; }
+  if (rev == null) { el?.remove(); orbitWallpaperTint(null); wallpaperRev = wallpaperWant = null; clearTimeout(wallpaperRetry); wallpaperWait = 0; return; }
   if (!el) {
     el = document.createElement('div');
     el.id = 'wallpaper';
@@ -4450,11 +4454,19 @@ if (lightQuery?.addEventListener) lightQuery.addEventListener('change', systemTh
 function applyTheme() {
   const chosen = cfg.display?.theme;
   const theme = chosen === 'system' ? (systemIsLight() ? 'white' : 'default') : chosen;
-  const name = ['amoled', 'midnight', 'warm', 'graphite', 'white', 'instrument', 'terminal', 'neumorphism', 'depth'].includes(theme) ? theme : 'default';
+  const name = ['amoled', 'midnight', 'warm', 'graphite', 'white', 'instrument', 'terminal', 'neumorphism', 'depth', 'orbit-midnight'].includes(theme) ? theme : 'default';
   document.body.dataset.theme = name;
   // on <html> too: theme-instrument.css sets its colours there, for everything under it (#1260)
   document.documentElement.dataset.theme = name;
-  depthMotion(name === 'depth');
+  const orbit = name === 'orbit-midnight';
+  const motion = cfg.display?.orbitMotion || 'fluid';
+  document.body.classList.toggle('orbit-motion-off', orbit && motion === 'off');
+  document.body.classList.toggle('orbit-motion-subtle', orbit && motion === 'subtle');
+  document.body.classList.toggle('orbit-refraction-focus', orbit && cfg.display?.orbitRefraction === 'focus');
+  const strength = Number(cfg.display?.orbitGlassStrength ?? 70);
+  document.body.style.setProperty('--orbit-strength', String(Number.isFinite(strength) ? Math.max(0, Math.min(1, strength / 100)) : .7));
+  depthMotion(name === 'depth' || (orbit && motion === 'fluid'));
+  orbitMotion(orbit && motion !== 'off');
   return name;
 }
 
@@ -4469,10 +4481,10 @@ export function applyDisplay() {
   // user chose a colour of their own (#1260)
   // and the terminal theme its phosphor green
   const stock = !d.accent || d.accent.toLowerCase() === '#2dd4bf';
-  const accent = (theme === 'instrument' || theme === 'terminal') && stock ? null : hexToRgb(d.accent);
+  const accent = (theme === 'instrument' || theme === 'terminal' || theme === 'orbit-midnight') && stock ? null : hexToRgb(d.accent);
   const before = DEFAULT_AMBIENT;
   const beforeTint = artTint;
-  DEFAULT_AMBIENT = accent || (theme === 'instrument' ? '255, 106, 43' : theme === 'terminal' ? '51, 255, 102' : '45, 212, 191');
+  DEFAULT_AMBIENT = accent || (theme === 'instrument' ? '255, 106, 43' : theme === 'terminal' ? '51, 255, 102' : theme === 'orbit-midnight' ? '167, 201, 246' : '45, 212, 191');
   document.documentElement.style.setProperty('--accent', `rgb(${DEFAULT_AMBIENT})`);
   artTint = d.artTint !== false;
   if (before !== DEFAULT_AMBIENT || beforeTint !== artTint || !artTint) setAmbient(artTint ? currentArtColor : null);

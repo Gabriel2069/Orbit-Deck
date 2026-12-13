@@ -48,6 +48,21 @@ public class ConfigTests
         Assert.Equal(expected, appearance.Style);
     }
 
+    [Fact]
+    public void OrbitDisplayPreferencesNormalizeAndReachPanel()
+    {
+        var config = Load("""{"display":{"theme":"orbit-midnight","orbitGlassStrength":140,"orbitRefraction":"focus","orbitMotion":"off"}}""");
+        var display = JsonSerializer.SerializeToElement(config.ToPublic(), ConfigStore.WriteOpts).GetProperty("display");
+        Assert.Equal("orbit-midnight", display.GetProperty("theme").GetString());
+        Assert.Equal(100, display.GetProperty("orbitGlassStrength").GetInt32());
+        Assert.Equal("focus", display.GetProperty("orbitRefraction").GetString());
+        Assert.Equal("off", display.GetProperty("orbitMotion").GetString());
+        var invalid = Load("""{"display":{"orbitGlassStrength":-2,"orbitRefraction":"unknown","orbitMotion":"unknown"}}""");
+        Assert.Equal(0, invalid.Display.OrbitGlassStrength);
+        Assert.Equal("optical", invalid.Display.OrbitRefraction);
+        Assert.Equal("fluid", invalid.Display.OrbitMotion);
+    }
+
     private static AgentConfig Load(string json)
     {
         var path = Path.Combine(Path.GetTempPath(), $"phonebox-cfg-{Guid.NewGuid():N}.json");

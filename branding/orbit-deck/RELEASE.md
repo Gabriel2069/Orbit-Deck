@@ -1,0 +1,2 @@
+# Orbit Deck 0.11.3 release candidate
+Integrates Liquid Glass 24800fa8d16bad5362f490b7d0ef5f8db8f04678 and approved identity f40cd357cdcf08a1e9a4d802aeb5ea21966ed20b. Existing package, bundle, signing and update asset names retained. Brand proper name added to language test allowance, not other labels. Obsolete focused CI omitted; full combined CI is the release gate. No physical device validation yet.
