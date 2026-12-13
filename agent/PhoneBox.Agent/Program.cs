@@ -398,7 +398,7 @@ app.Map("/api/trackpad", (HttpContext ctx, IHostApplicationLifetime life) =>
 });
 
 // Orbit Link is opt-in for one authenticated phone and one local approval. No input in PushStore or logs.
-var orbitLink = new OrbitLink();
+var orbitLink = OrbitLink.Shared;
 app.Lifetime.ApplicationStopping.Register(orbitLink.Stop);
 app.MapGet("/api/orbit-link/status", (HttpContext ctx) =>
     ctx.Connection.LocalPort == Port ? Results.Json(orbitLink.Status()) : Results.StatusCode(403));

@@ -6,6 +6,8 @@ namespace PhoneBox.Agent;
 // Session-scoped input only; no persistence, broadcasting, logging, or native tap until local approval.
 internal sealed class OrbitLink
 {
+    internal static OrbitLink Shared { get; } = new();
+    internal sealed record LinkStatus(string State, string? Code, string? Device);
     internal sealed record Frame(string Kind, double X=0, double Y=0, int Dy=0, string? Text=null, int Key=0);
     private readonly object _gate = new();
     private readonly List<Frame> _frames = new(128);
@@ -20,9 +22,9 @@ internal sealed class OrbitLink
     private long Now => Environment.TickCount64;
     private bool Valid => _secret is not null && Now < _expires && Now < _lease;
     private string State => !Valid ? "off" : !_approved ? "pending" : _active ? "active" : "armed";
-    internal object Status()
+    internal LinkStatus Status()
     {
-        lock (_gate) { if (!Valid) StopLocked(); return new { state = OperatingSystem.IsMacOS() ? State : "unavailable", code = _code, device = _device }; }
+        lock (_gate) { if (!Valid) StopLocked(); return new(OperatingSystem.IsMacOS() ? State : "unavailable", _code, _device); }
     }
     internal IResult Request(string device, int width, int height)
     {

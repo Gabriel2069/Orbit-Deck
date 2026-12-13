@@ -464,3 +464,21 @@ body[data-theme="orbit-midnight"]:not(.e-ink).no-shadows :is(.toast,.ap-card,.se
 #orbitLinkIndicator { position:fixed; z-index:2147483645; top:max(8px,env(safe-area-inset-top,0px)); right:max(18px,env(safe-area-inset-right,0px)); display:flex; align-items:center; gap:8px; padding:7px 12px; border:1px solid #7188a8; border-radius:999px; background:#1d3048; color:#ecf5ff; font-size:12px; }
 #orbitLinkIndicator[hidden],#orbitLinkCursor[hidden] { display:none; }
 #orbitLinkIndicator button { background:#334d6d; color:#fff; border:0; padding:5px 10px; border-radius:999px; font:inherit; }
+
+/* Orbit Link lives in the existing overview, not a separate screen. */
+#overview .orbit-link-control { box-sizing:border-box; display:flex; align-items:center; gap:12px; width:100%; min-height:52px; text-align:start; padding:8px 12px; margin-block:2px; border-radius:16px; flex:none; transform:none; }
+#overview .orbit-link-control .ol-symbol { flex:none; width:34px; height:34px; display:grid; place-items:center; border-radius:11px; background:rgba(142,181,232,.13); color:var(--text); }
+#overview .orbit-link-control .ol-symbol svg { width:24px; height:24px; }
+#overview .orbit-link-control .ol-copy { display:flex; flex-direction:column; gap:2px; flex:1; min-width:0; }
+#overview .orbit-link-control .ol-copy b { font-size:13px; font-weight:650; }
+#overview .orbit-link-control .ol-copy small { color:var(--muted); font-size:11px; overflow-wrap:anywhere; }
+#overview .orbit-link-control .ol-switch { display:block; flex:none; width:36px; height:21px; border-radius:999px; background:#536173; padding:3px; box-sizing:border-box; }
+#overview .orbit-link-control .ol-switch::after { content:""; display:block; width:15px; height:15px; border-radius:50%; background:#fff; }
+#overview .orbit-link-control[aria-checked="true"] .ol-switch { background:#3285e6; }
+#overview .orbit-link-control[aria-checked="true"] .ol-switch::after { transform:translateX(15px); }
+#overview .orbit-link-control[data-state="active"] .ol-switch { background:#267d57; }
+#overview .orbit-link-control[data-state="pending"] .ol-symbol { color:#ffd17a; }
+#overview .orbit-link-control:focus-visible { outline:2px solid var(--orbit-tint,#a7c9f6); outline-offset:2px; }
+#overview .orbit-link-control:active { transform:none; opacity:.8; }
+#orbitLinkIndicator { max-width:calc(100vw - 36px); box-sizing:border-box; }
+#orbitLinkIndicator span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }

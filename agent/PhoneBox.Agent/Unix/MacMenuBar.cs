@@ -267,6 +267,23 @@ internal static class MacMenuBar
         static void Open(string target) => OpenUrl(target);
         var app = UpdateService.BundleDir(AppContext.BaseDirectory);
         var power = OrbitPowerProfile.Load(configDir);
+        var link = OrbitLink.Shared;
+        // The code shown by each menu item is the exact request the click can approve.
+        // A newer request must never silently replace the one the user compared.
+        string? leftCode = null, rightCode = null;
+        string ConfirmTitle(bool left)
+        {
+            var status = link.Status();
+            var code = status.State == "pending" ? status.Code : null;
+            if (left) leftCode = code; else rightCode = code;
+            return code is null ? "Orbit Link" : $"Confirm {code} · Galaxy on the {(left ? "left" : "right")}";
+        }
+        void Confirm(bool left)
+        {
+            var code = left ? leftCode : rightCode;
+            if (code is not null && !link.Approve(code, left ? "left" : "right"))
+                _log?.LogWarning("Orbit Link approval unavailable; check macOS input permissions or retry the matching code");
+        }
         void SelectPower(bool eco)
         {
             if (power.Eco == eco) return;
@@ -283,6 +300,17 @@ internal static class MacMenuBar
             MenuEntry.Separator,
             new("Orbit Deck · Desk", () => SelectPower(false), Checked: () => !power.Eco),
             new("Orbit Deck · Eco", () => SelectPower(true), Checked: () => power.Eco),
+            MenuEntry.Separator,
+            new("Orbit Link · Off", DynamicTitle: () => link.Status().State switch
+            {
+                "pending" => "Orbit Link · Compare the Galaxy code",
+                "armed" => "Orbit Link · Ready",
+                "active" => "Orbit Link · Controlling",
+                _ => "Orbit Link · Off (start on Galaxy)"
+            }),
+            new("Confirm left", () => Confirm(true), DynamicTitle: () => ConfirmTitle(true), Visible: () => link.Status().State == "pending"),
+            new("Confirm right", () => Confirm(false), DynamicTitle: () => ConfirmTitle(false), Visible: () => link.Status().State == "pending"),
+            new("Turn Orbit Link Off", link.Stop, Visible: () => link.Status().State is "pending" or "armed" or "active"),
             new("Orbit Deck · Gaming (Quit)", () => { _quitting = true; AppRestart.Requested = false; life.StopApplication(); }),
             MenuEntry.Separator,
             new("Install update", () => _ = updates.ApplyAsync(), DynamicTitle: () => "Install update " + updates.Status().Latest,

@@ -3,8 +3,17 @@ export function installOrbitLink({native, headers, icon, toast, idle}) {
   if (!native || window.top !== window) return {stop() {}};
   let secret = null, generation = 0, down = null, controller = null;
   const button = document.createElement('button');
-  button.className = 'ov-pc'; button.type = 'button'; button.textContent = 'Orbit Link';
-  document.querySelector('.ov-head')?.append(button);
+  button.id = 'orbitLinkToggle'; button.className = 'ov-pc orbit-link-control'; button.type = 'button';
+  button.setAttribute('role','switch'); button.setAttribute('aria-checked','false');
+  const symbol = document.createElement('span'); symbol.className = 'ol-symbol'; symbol.setAttribute('aria-hidden','true');
+  symbol.innerHTML = '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="2" y="4" width="17" height="13" rx="2.5"/><path d="M7 21h8M11 17v4M18 12l8 7-5 .5 1 4-3 1-2-4-3 3V12z" fill="currentColor" stroke="none"/></svg>';
+  const copy = document.createElement('span'); copy.className='ol-copy';
+  const name = document.createElement('b'); name.textContent='Orbit Link';
+  const status = document.createElement('small'); status.setAttribute('aria-live','polite');
+  copy.append(name,status);
+  const toggle = document.createElement('span'); toggle.className='ol-switch'; toggle.setAttribute('aria-hidden','true');
+  button.append(symbol,copy,toggle);
+  document.querySelector('.ov-head')?.after(button);
   const badge = document.createElement('div'); badge.id = 'orbitLinkIndicator'; badge.hidden = true;
   const label = document.createElement('span'); label.setAttribute('role','status');
   const end = document.createElement('button'); end.type = 'button'; end.textContent = 'End';
@@ -20,11 +29,20 @@ export function installOrbitLink({native, headers, icon, toast, idle}) {
     if (!response.ok) throw new Error('Orbit Link unavailable');
     return path === 'end' ? null : response.json();
   }
+  function setState(state, code) {
+    const info = orbitLinkState(state,code);
+    button.dataset.state=state;
+    button.setAttribute('aria-checked', String(info.on));
+    status.textContent=info.detail;
+    badge.hidden=!info.on || state==='connecting';
+    label.textContent=info.indicator;
+  }
+  setState('off');
   function resetPointer() { cursor.hidden = true; down = null; }
   function stop() {
     generation++; controller?.abort(); controller = null;
     const key = secret; secret = null; resetPointer(); badge.hidden = true;
-    button.textContent = 'Orbit Link';
+    setState('off');
     if (key) request('end','POST',key).catch(()=>{});
   }
   end.onclick = stop;
@@ -34,19 +52,19 @@ export function installOrbitLink({native, headers, icon, toast, idle}) {
   button.onclick = async e => {
     e.stopPropagation(); if(secret || controller) { stop(); return; }
     const id = ++generation;
+    setState('connecting');
     controller = new AbortController();
     const signal = controller.signal;
     try {
       const r = await request('request?width='+Math.round(innerWidth)+'&height='+Math.round(innerHeight),'POST',null,signal);
       if(id!==generation) return;
-      secret = r.secret; badge.hidden = false; label.textContent = 'Confirm '+r.code+' on Mac';
-      button.textContent = 'End Orbit Link';
-      document.getElementById('overview').hidden = true;
+      secret = r.secret;
+      setState('pending',r.code);
       while(id===generation && !idle()) {
         const packet = await request('poll','GET',secret,signal);
         if(id!==generation) return;
         if(packet.state==='off') break;
-        label.textContent = packet.state==='pending' ? 'Confirm '+r.code+' on Mac' : packet.state==='active' ? 'Orbit Link · Active' : 'Orbit Link · Ready';
+        setState(packet.state,r.code);
         if(packet.state!=='active') resetPointer();
         for(const ev of packet.events || []) handle(ev);
       }
@@ -80,6 +98,16 @@ export function installOrbitLink({native, headers, icon, toast, idle}) {
     }
   }
   return {stop};
+}
+// The same state text drives both the Control Center switch and its compact indicator.
+export function orbitLinkState(state,code='') {
+  switch(state) {
+    case 'connecting': return {on:true, detail:'Connecting…', indicator:'Orbit Link · Connecting'};
+    case 'pending': return {on:true, detail:'Confirm '+code+' in Mac menu', indicator:'Confirm '+code+' on Mac'};
+    case 'armed': return {on:true, detail:'Ready · move across edge', indicator:'Orbit Link · Ready'};
+    case 'active': return {on:true, detail:'Controlling this panel', indicator:'Orbit Link · Active'};
+    default: return {on:false, detail:'Off · share mouse & keyboard', indicator:''};
+  }
 }
 // Input only in focused, non-password panel fields. No key injection into other apps or frames.
 export function applyOrbitKey(el,text,key) {

@@ -13,3 +13,15 @@ test('Orbit Link types only in eligible focused panel fields and does not appear
   });
   expect(result).toEqual({value:'Ol',count:2,allowed:false,password:''});
 });
+
+test('Orbit Link central switch labels stay consistent through the session states',async({page})=>{
+  await page.goto('/panel/');
+  const states=await page.evaluate(async()=>{
+    const {orbitLinkState}=await import('/panel/orbit-link.js');
+    return ['off','connecting','pending','armed','active'].map(s=>orbitLinkState(s,'123456'));
+  });
+  expect(states.map(s=>s.on)).toEqual([false,true,true,true,true]);
+  expect(states[2].detail).toContain('123456');
+  expect(states[3].detail).toContain('Ready');
+  expect(states[4].detail).toContain('Controlling');
+});
