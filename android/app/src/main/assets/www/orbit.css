@@ -457,3 +457,36 @@ body[data-theme="orbit-midnight"]:not(.e-ink).no-shadows :is(.toast,.ap-card,.se
 @media (prefers-reduced-motion:reduce) {
   body[data-theme="orbit-midnight"]:not(.e-ink) :is(.toast,.tchev,.ap-btn) { animation:none!important; transition:none!important; }
 }
+
+/* Final optical layer: consistent transient surfaces, not a new grid or layout. */
+body[data-theme="orbit-midnight"]:not(.e-ink) :is(#navCard,#navChip,.p-sheet) {
+  background:linear-gradient(155deg,#2c3b50,#192536 78%);
+  border-color:rgba(210,230,255,.24);
+  -webkit-backdrop-filter:none; backdrop-filter:none;
+  box-shadow:inset 0 1px rgba(255,255,255,.12),0 6px 18px -10px rgba(0,0,0,.7);
+}
+body[data-theme="orbit-midnight"]:not(.e-ink) #navCard {
+  bottom:max(24px,calc(env(safe-area-inset-bottom,0px) + 22px));
+  max-width:min(760px,calc(100vw - 2 * max(var(--pad-l,20px),var(--pad-r,16px))));
+  transition:opacity 140ms ease,transform 150ms var(--orbit-lens);
+  border-radius:20px;
+}
+body[data-theme="orbit-midnight"]:not(.e-ink) #navChip {
+  top:max(8px,env(safe-area-inset-top,0px));
+  transition:opacity 140ms ease,transform 150ms var(--orbit-lens);
+}
+body[data-theme="orbit-midnight"]:not(.e-ink) #navCard .nv-text b { letter-spacing:-.02em; font-weight:650; }
+body[data-theme="orbit-midnight"]:not(.e-ink) #navCard .nv-btn { border-radius:14px; transition:opacity 100ms ease; }
+body[data-theme="orbit-midnight"]:not(.e-ink) #navCard .nv-btn.go { background:#3285e6; color:#fff; }
+body[data-theme="orbit-midnight"]:not(.e-ink) #navCard .nv-btn:active { opacity:.75; transform:none; }
+body[data-theme="orbit-midnight"]:not(.e-ink) :is(.nv-btn,#navChip button,.ps-btn):focus-visible { outline:2px solid var(--orbit-tint); outline-offset:-2px; }
+body[data-theme="orbit-midnight"]:not(.e-ink) #overview .ov-head { flex-wrap:wrap; align-items:center; }
+body[data-theme="orbit-midnight"]:not(.e-ink) #overview .ov-head small { min-width:0; }
+body[data-theme="orbit-midnight"]:not(.e-ink) #overview .ov-pc { transition:opacity 100ms ease; transform:none; }
+body[data-theme="orbit-midnight"]:not(.e-ink) #overview .ov-pc:active { transform:none; opacity:.78; }
+body[data-theme="orbit-midnight"]:not(.e-ink) .ps-btn { border-radius:13px; }
+body[data-theme="orbit-midnight"]:not(.e-ink) .ps-head { letter-spacing:-.015em; }
+body[data-theme="orbit-midnight"]:not(.e-ink).no-shadows :is(#navCard,#navChip,.p-sheet) { box-shadow:none; }
+@media(prefers-reduced-motion:reduce) {
+  body[data-theme="orbit-midnight"]:not(.e-ink) :is(#navCard,#navChip,.nv-btn,.ov-pc,.ps-btn) { animation:none!important; transition:none!important; }
+}

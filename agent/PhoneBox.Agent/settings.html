@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Orbit Deck Settings</title>
-<link rel="icon" type="image/svg+xml" href="/orbit-icon.svg?v=114">
+<link rel="icon" type="image/svg+xml" href="/orbit-icon.svg?v=115">
 <script>
 // Apply the saved color scheme before the first paint so the page doesn't flash the wrong one.
 try { const t = localStorage.getItem('pb-color-scheme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (_) {}
@@ -589,6 +589,43 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
   .grid2 { grid-template-columns: 1fr; }
   .deck { --cols: 3 !important; }
 }
+
+/* Orbit final finish: one native-feeling hierarchy, static surfaces and no scrolling blur. */
+:root {
+  --bg:#f3f5f8; --panel:#fff; --panel-2:#f5f7fa; --line:#dce2eb;
+  --text:#192331; --muted:#596779; --accent:#0069d8; --accent-ink:#fff;
+  --shadow:0 2px 8px -5px rgba(27,45,69,.22);
+}
+@media (prefers-color-scheme:dark) {
+  :root:not([data-theme="light"]) {
+    --bg:#101620; --panel:#1b2533; --panel-2:#151e2b; --line:#344155;
+    --text:#edf3fc; --muted:#b1bed0; --accent:#83bbff; --accent-ink:#10243d; --shadow:none;
+  }
+}
+:root[data-theme="dark"] {
+  --bg:#101620; --panel:#1b2533; --panel-2:#151e2b; --line:#344155;
+  --text:#edf3fc; --muted:#b1bed0; --accent:#83bbff; --accent-ink:#10243d; --shadow:none;
+}
+body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif; }
+header { background:var(--bg); -webkit-backdrop-filter:none; backdrop-filter:none; }
+header h1 { letter-spacing:-.03em; }
+h2 { letter-spacing:-.035em; font-weight:700; }
+.card { border-radius:18px; }
+.card h3 { letter-spacing:-.02em; }
+.idx-group a,.idx-rest a,.ptab { border-radius:10px; }
+#nav a.on,.ptab.on { background:color-mix(in srgb,var(--accent) 12%,var(--panel)); border-color:color-mix(in srgb,var(--accent) 22%,var(--line)); }
+.btn,.icon-btn { border-radius:10px; transition:background-color 120ms ease,border-color 120ms ease,opacity 100ms ease; }
+.btn.sm { border-radius:9px; }
+.btn:active:not(:disabled),.icon-btn:active:not(:disabled) { transform:none; opacity:.75; }
+.seg { border-radius:11px; background:var(--panel-2); }
+.seg button { transition:background-color 120ms ease; }
+.switch span::after { transition:transform 120ms ease; }
+input[type=text],input[type=number],input[type=time],select,textarea,.idx-filter input { border-radius:10px; }
+.modal-box { border-radius:22px; animation:none; }
+.toast { border-radius:17px; border:1px solid #61738d; background:#243247; color:#f5f8ff; box-shadow:0 4px 14px -7px #0009; transition:opacity 140ms ease,transform 150ms ease; }
+.toast.err { background:#542e38; border-color:#a36877; color:#fff1f4; }
+@media(prefers-reduced-motion:reduce) { .toast,.btn,.icon-btn,.seg button,.switch span,.switch span::after { transition:none!important; animation:none!important; } }
+
 </style>
 </head>
 <body>

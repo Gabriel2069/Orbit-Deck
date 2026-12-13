@@ -74,3 +74,14 @@ test('Orbit notifications stay within compact screens, keep semantic actions and
   await expect(toast).toHaveCSS('transition-duration','0s');
   await expect(toast).toHaveCSS('pointer-events','none');
 });
+
+ test('Orbit final settings chrome uses static surfaces in light and dark modes',async({page})=>{
+  await page.goto('/settings/');
+  for(const theme of ['light','dark']){
+    await page.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);
+    await expect(page.locator('header').first()).toHaveCSS('backdrop-filter','none');
+    await expect(page.locator('header').first()).toHaveCSS('background-color',theme==='light'?'rgb(243, 245, 248)':'rgb(16, 22, 32)');
+  }
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(page.locator('.toast').first()).toHaveCSS('transition-duration','0s');
+});

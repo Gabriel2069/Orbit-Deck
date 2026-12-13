@@ -32,8 +32,20 @@ jobs:
           cache: gradle   # the Gradle distribution and dependencies, so a download hiccup does not fail the build
       - name: Check Android API compatibility and build debug APK
         working-directory: android
+        env:
+          JAVA_TOOL_OPTIONS: '-Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2'
         run: |
+          set -euo pipefail
           chmod +x gradlew
+          log="$RUNNER_TEMP/orbit-android-tests.log"
+          if ./gradlew lintDebug assembleDebug testDebugUnitTest --no-daemon --console=plain 2>&1 | tee "$log"; then
+            exit 0
+          fi
+          if ! grep -q 'MavenArtifactFetcher' "$log" || ! grep -q 'java.io.IOException' "$log"; then
+            exit 1
+          fi
+          echo 'Robolectric dependency fetch failed; retrying once with every test still required.'
+          sleep 5
           ./gradlew lintDebug assembleDebug testDebugUnitTest --no-daemon --console=plain
       - name: Stream lifecycle regression checks (real Kotlin, gated completion)
         run: python3 tools/test-agent-stream.py
