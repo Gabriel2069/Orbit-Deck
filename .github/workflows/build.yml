@@ -7,6 +7,7 @@ on:
       - '.github/workflows/orbit-android-release.yml'
       - '.github/workflows/build.yml'
       - '.github/workflows/pages.yml'
+      - 'branding/orbit-deck/PhoneBox.icon/icon.json'
   pull_request:
   workflow_dispatch:
   workflow_call:
