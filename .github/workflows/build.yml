@@ -3,6 +3,10 @@ name: build
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '.github/workflows/orbit-android-release.yml'
+      - '.github/workflows/build.yml'
+      - '.github/workflows/pages.yml'
   pull_request:
   workflow_dispatch:
   workflow_call:
@@ -95,7 +99,7 @@ jobs:
       fail-fast: false
       # Orbit fork: Mac only by default; full upstream matrix can still be run manually.
       matrix:
-        include: ${{ fromJSON((github.repository == 'Gabriel2069/phonebox' && !(github.event_name == 'workflow_dispatch' && github.workflow == 'build')) && '[{"os":"macos-latest","rid":"osx-arm64","tfm":"net10.0"}]' || '[{"os":"windows-latest","rid":"win-x64","tfm":"net10.0-windows10.0.19041.0"},{"os":"windows-11-arm","rid":"win-arm64","tfm":"net10.0-windows10.0.19041.0"},{"os":"ubuntu-latest","rid":"linux-x64","tfm":"net10.0"},{"os":"macos-latest","rid":"osx-arm64","tfm":"net10.0"}]') }}
+        include: ${{ fromJSON((github.repository_id == '1494012867' && !(github.event_name == 'workflow_dispatch' && github.workflow == 'build')) && '[{"os":"macos-latest","rid":"osx-arm64","tfm":"net10.0"}]' || '[{"os":"windows-latest","rid":"win-x64","tfm":"net10.0-windows10.0.19041.0"},{"os":"windows-11-arm","rid":"win-arm64","tfm":"net10.0-windows10.0.19041.0"},{"os":"ubuntu-latest","rid":"linux-x64","tfm":"net10.0"},{"os":"macos-latest","rid":"osx-arm64","tfm":"net10.0"}]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

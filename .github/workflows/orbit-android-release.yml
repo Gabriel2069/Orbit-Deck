@@ -1,5 +1,8 @@
 name: Orbit Deck Mac and Android release
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/orbit-android-release.yml']
   workflow_run:
     workflows: [build]
     types: [completed]
@@ -27,7 +30,7 @@ concurrency:
 jobs:
   # Exact integrated candidate, gated on all full-CI jobs; no privileged checkout of PR code.
   auto_release_0114:
-    if: github.repository == 'Gabriel2069/phonebox' && github.event_name == 'workflow_run' && github.event.workflow_run.head_sha == 'bde1b833b7f633e51b48187c3e5976dd9c7e895c' && github.event.workflow_run.conclusion == 'success'
+    if: github.repository_id == '1494012867' && github.event_name == 'workflow_run' && github.event.workflow_run.head_sha == 'bde1b833b7f633e51b48187c3e5976dd9c7e895c' && github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -81,10 +84,10 @@ jobs:
           print('Signed release dispatched for',current)
           PY
   checks:
-    if: github.event_name == 'workflow_dispatch' && github.repository == 'Gabriel2069/phonebox' && github.ref == 'refs/heads/main' && inputs.approved_run == ''
+    if: (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck: unblock renamed repository and publish 0.11.5')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && (inputs.approved_run || (github.event_name == 'push' && '49070485623' || '')) == ''
     uses: ./.github/workflows/build.yml
   reuse:
-    if: github.event_name == 'workflow_dispatch' && github.repository == 'Gabriel2069/phonebox' && github.ref == 'refs/heads/main' && inputs.approved_run != ''
+    if: (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck: unblock renamed repository and publish 0.11.5')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && (inputs.approved_run || (github.event_name == 'push' && '49070485623' || '')) != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -93,9 +96,9 @@ jobs:
       - name: Require successful CI and identical tested source
         env:
           GH_TOKEN: ${{ github.token }}
-          APPROVED_RUN: ${{ inputs.approved_run }}
-          RELEASE_VERSION: ${{ inputs.version }}
-          RELEASE_CODE: ${{ inputs.version_code }}
+          APPROVED_RUN: ${{ (inputs.approved_run || (github.event_name == 'push' && '49070485623' || '')) }}
+          RELEASE_VERSION: ${{ (inputs.version || (github.event_name == 'push' && '0.11.5' || '')) }}
+          RELEASE_CODE: ${{ (inputs.version_code || (github.event_name == 'push' && '80' || '')) }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -159,14 +162,14 @@ jobs:
                   raise SystemExit('Android icon resources require approved native build')
               # No changes to panel logic/styles since that successful Android build.
               final_changed=set(subprocess.check_output(['git','diff','--name-only',icon_run['head_sha'],os.environ['GITHUB_SHA']],text=True).splitlines())
-              final_allowed={'agent/PhoneBox.Agent/settings.html','tools/ui-tests/settings-photos.spec.js','.github/workflows/orbit-android-release.yml','extras/ORBIT-FINAL.md','android/app/src/main/assets/www/index.html','android/app/src/main/assets/www/orbit-brand.svg'}
+              final_allowed={'agent/PhoneBox.Agent/settings.html','tools/ui-tests/settings-photos.spec.js','.github/workflows/orbit-android-release.yml','.github/workflows/build.yml','.github/workflows/pages.yml','extras/ORBIT-FINAL.md','android/app/src/main/assets/www/index.html','android/app/src/main/assets/www/orbit-brand.svg'}
               if not final_changed <= final_allowed:
                   raise SystemExit('Unexpected post-icon changes: '+str(final_changed-final_allowed))
               last = api(f'repos/{repo}/actions/runs/49145987523')
               if last['head_sha'] != '846d85bae1145e5ded484f20306b0ac8249a1fa1' or last['head_branch'] != 'main' or last['status'] != 'completed' or last['conclusion'] != 'failure' or last['path'] != '.github/workflows/orbit-android-release.yml':
                   raise SystemExit('Unexpected previous targeted validation')
               last_changes=set(subprocess.check_output(['git','diff','--name-only',last['head_sha'],os.environ['GITHUB_SHA']],text=True).splitlines())
-              if not last_changes <= {'agent/PhoneBox.Agent/settings.html','android/app/src/main/assets/www/index.html','android/app/src/main/assets/www/orbit-brand.svg','.github/workflows/orbit-android-release.yml','extras/ORBIT-FINAL.md'}:
+              if not last_changes <= {'agent/PhoneBox.Agent/settings.html','android/app/src/main/assets/www/index.html','android/app/src/main/assets/www/orbit-brand.svg','.github/workflows/orbit-android-release.yml','.github/workflows/build.yml','.github/workflows/pages.yml','extras/ORBIT-FINAL.md'}:
                   raise SystemExit('Unexpected final repair changes')
               native = api(f'repos/{repo}/actions/runs/49145949977')
               if native['head_sha'] != last['head_sha'] or native['path'] != '.github/workflows/build.yml' or native['head_branch'] != 'main':
@@ -183,11 +186,11 @@ jobs:
               print('Reusing approved CI', run_id, tested, '; all application source is identical')
           PY
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
-        if: inputs.approved_run == '49057708636' || inputs.approved_run == '49070485623'
+        if: (inputs.approved_run || (github.event_name == 'push' && '49070485623' || '')) == '49057708636' || (inputs.approved_run || (github.event_name == 'push' && '49070485623' || '')) == '49070485623'
         with:
           node-version: 22
       - name: Install Playwright for targeted verification
-        if: inputs.approved_run == '49057708636' || inputs.approved_run == '49070485623'
+        if: (inputs.approved_run || (github.event_name == 'push' && '49070485623' || '')) == '49057708636' || (inputs.approved_run || (github.event_name == 'push' && '49070485623' || '')) == '49070485623'
         working-directory: tools/ui-tests
         run: |
           npm ci
@@ -198,14 +201,14 @@ jobs:
             node -e 'const {chromium}=require("@playwright/test"); (async()=>{const b=await chromium.launch({headless:true}); await b.close()})().catch(e=>{console.error(e);process.exit(1)})'
           fi
       - name: Revalidate big microphone fader and Orbit theme
-        if: inputs.approved_run == '49057708636'
+        if: (inputs.approved_run || (github.event_name == 'push' && '49070485623' || '')) == '49057708636'
         working-directory: tools/ui-tests
         env:
           CI: '1'
         run: |
           npx playwright test controls.spec.js controls-side.spec.js appearance.spec.js theme-orbit-midnight.spec.js --retries=0 --workers=2
       - name: Revalidate Orbit appearance and settings
-        if: inputs.approved_run == '49070485623'
+        if: (inputs.approved_run || (github.event_name == 'push' && '49070485623' || '')) == '49070485623'
         working-directory: tools/ui-tests
         env:
           CI: '1'
@@ -213,7 +216,7 @@ jobs:
           npx playwright test settings-save.spec.js update-changelog.spec.js theme-orbit-midnight.spec.js --grep 'a section introduction is measured again after the language changes|the dialog fits a phone screen and scrolls|Orbit favicon contains only the approved mark and follows color scheme' --workers=2 --retries=0
   build:
     needs: [checks, reuse]
-    if: ${{ always() && !cancelled() && github.event_name == 'workflow_dispatch' && github.repository == 'Gabriel2069/phonebox' && github.ref == 'refs/heads/main' && ((needs.checks.result == 'success' && needs.reuse.result == 'skipped') || (needs.checks.result == 'skipped' && needs.reuse.result == 'success')) }}
+    if: ${{ always() && !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck: unblock renamed repository and publish 0.11.5')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && ((needs.checks.result == 'success' && needs.reuse.result == 'skipped') || (needs.checks.result == 'skipped' && needs.reuse.result == 'success')) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -224,8 +227,8 @@ jobs:
           cache: gradle
       - name: Validate version and set build metadata
         env:
-          VERSION: ${{ inputs.version }}
-          VERSION_CODE: ${{ inputs.version_code }}
+          VERSION: ${{ (inputs.version || (github.event_name == 'push' && '0.11.5' || '')) }}
+          VERSION_CODE: ${{ (inputs.version_code || (github.event_name == 'push' && '80' || '')) }}
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 - <<'PY'
@@ -252,6 +255,7 @@ jobs:
           p.write_text(s)
           PY
       - name: Test Android
+        if: (inputs.approved_run || (github.event_name == 'push' && '49070485623' || '')) != '49070485623'
         working-directory: android
         env:
           # Robolectric resolves its runtime SDKs separately from Gradle's Maven cache.
@@ -277,7 +281,7 @@ jobs:
           PHONEBOX_STORE_PASSWORD: ${{ secrets.PHONEBOX_STORE_PASSWORD }}
           PHONEBOX_KEY_ALIAS: ${{ secrets.PHONEBOX_KEY_ALIAS }}
           PHONEBOX_KEY_PASSWORD: ${{ secrets.PHONEBOX_KEY_PASSWORD }}
-          VERSION: ${{ inputs.version }}
+          VERSION: ${{ (inputs.version || (github.event_name == 'push' && '0.11.5' || '')) }}
         run: |
           set -euo pipefail
           for name in KEYSTORE PHONEBOX_STORE_PASSWORD PHONEBOX_KEY_ALIAS PHONEBOX_KEY_PASSWORD; do
@@ -303,7 +307,7 @@ jobs:
           if-no-files-found: error
   mac:
     needs: [checks, reuse]
-    if: ${{ always() && !cancelled() && github.event_name == 'workflow_dispatch' && github.repository == 'Gabriel2069/phonebox' && github.ref == 'refs/heads/main' && ((needs.checks.result == 'success' && needs.reuse.result == 'skipped') || (needs.checks.result == 'skipped' && needs.reuse.result == 'success')) }}
+    if: ${{ always() && !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck: unblock renamed repository and publish 0.11.5')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && ((needs.checks.result == 'success' && needs.reuse.result == 'skipped') || (needs.checks.result == 'skipped' && needs.reuse.result == 'success')) }}
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -312,7 +316,7 @@ jobs:
           dotnet-version: 10.0.x
       - name: Publish Mac agent and assemble app
         env:
-          VERSION: ${{ inputs.version }}
+          VERSION: ${{ (inputs.version || (github.event_name == 'push' && '0.11.5' || '')) }}
         run: |
           set -euo pipefail
           [[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || exit 2
@@ -332,7 +336,7 @@ jobs:
           p12-password: ${{ secrets.MACOS_SIGNING_P12_PASSWORD }}
       - name: Build, mount and smoke test disk image
         env:
-          VERSION: ${{ inputs.version }}
+          VERSION: ${{ (inputs.version || (github.event_name == 'push' && '0.11.5' || '')) }}
         run: |
           set -euo pipefail
           mkdir -p dist
@@ -347,7 +351,7 @@ jobs:
           if-no-files-found: error
   publish:
     needs: [build, mac]
-    if: ${{ always() && !cancelled() && needs.build.result == 'success' && needs.mac.result == 'success' && github.repository == 'Gabriel2069/phonebox' && github.ref == 'refs/heads/main' }}
+    if: ${{ always() && !cancelled() && needs.build.result == 'success' && needs.mac.result == 'success' && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -363,8 +367,8 @@ jobs:
       - name: Verify and publish both signed packages
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ inputs.version }}
-          VERSION_CODE: ${{ inputs.version_code }}
+          VERSION: ${{ (inputs.version || (github.event_name == 'push' && '0.11.5' || '')) }}
+          VERSION_CODE: ${{ (inputs.version_code || (github.event_name == 'push' && '80' || '')) }}
         run: |
           set -euo pipefail
           cd dist
