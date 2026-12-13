@@ -84,10 +84,10 @@ jobs:
           print('Signed release dispatched for',current)
           PY
   checks:
-    if: (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck: unblock renamed repository and publish 0.11.5')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && (inputs.approved_run || (github.event_name == 'push' && '49070485623' || '')) == ''
+    if: (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck publish 0.11.5 after repository rename')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && (inputs.approved_run || (github.event_name == 'push' && '49070485623' || '')) == ''
     uses: ./.github/workflows/build.yml
   reuse:
-    if: (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck: unblock renamed repository and publish 0.11.5')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && (inputs.approved_run || (github.event_name == 'push' && '49070485623' || '')) != ''
+    if: (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck publish 0.11.5 after repository rename')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && (inputs.approved_run || (github.event_name == 'push' && '49070485623' || '')) != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -216,7 +216,7 @@ jobs:
           npx playwright test settings-save.spec.js update-changelog.spec.js theme-orbit-midnight.spec.js --grep 'a section introduction is measured again after the language changes|the dialog fits a phone screen and scrolls|Orbit favicon contains only the approved mark and follows color scheme' --workers=2 --retries=0
   build:
     needs: [checks, reuse]
-    if: ${{ always() && !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck: unblock renamed repository and publish 0.11.5')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && ((needs.checks.result == 'success' && needs.reuse.result == 'skipped') || (needs.checks.result == 'skipped' && needs.reuse.result == 'success')) }}
+    if: ${{ always() && !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck publish 0.11.5 after repository rename')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && ((needs.checks.result == 'success' && needs.reuse.result == 'skipped') || (needs.checks.result == 'skipped' && needs.reuse.result == 'success')) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -307,7 +307,7 @@ jobs:
           if-no-files-found: error
   mac:
     needs: [checks, reuse]
-    if: ${{ always() && !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck: unblock renamed repository and publish 0.11.5')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && ((needs.checks.result == 'success' && needs.reuse.result == 'skipped') || (needs.checks.result == 'skipped' && needs.reuse.result == 'success')) }}
+    if: ${{ always() && !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck publish 0.11.5 after repository rename')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && ((needs.checks.result == 'success' && needs.reuse.result == 'skipped') || (needs.checks.result == 'skipped' && needs.reuse.result == 'success')) }}
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
