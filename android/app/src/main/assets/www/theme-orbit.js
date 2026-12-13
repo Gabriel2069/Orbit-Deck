@@ -6,7 +6,7 @@ function clear() {
   if (raf) cancelAnimationFrame(raf);
   raf = 0; pending = null;
   if (lit) {
-    lit.classList.remove('orbit-lit');
+    lit.classList.remove('orbit-lit', 'orbit-pointer-mouse');
     lit = null;
   }
 }
@@ -15,6 +15,8 @@ function point(event) {
   if (!allowed()) return clear();
   const card = event.target instanceof Element ? event.target.closest(cardSelector) : null;
   if (!card) return clear();
+  // Touch uses the lightweight optical layer; true backdrop sampling is reserved for mouse hover.
+  card.classList.toggle('orbit-pointer-mouse', event.pointerType === 'mouse');
   pending = { card, x: event.clientX, y: event.clientY };
   if (!raf) raf = requestAnimationFrame(draw);
 }
@@ -22,7 +24,7 @@ function draw() {
   raf = 0;
   const p = pending; pending = null;
   if (!p || !allowed() || !p.card.isConnected) return clear();
-  if (lit && lit !== p.card) lit.classList.remove('orbit-lit');
+  if (lit && lit !== p.card) lit.classList.remove('orbit-lit', 'orbit-pointer-mouse');
   lit = p.card;
   const r = lit.getBoundingClientRect();
   if (!r.width || !r.height) return clear();

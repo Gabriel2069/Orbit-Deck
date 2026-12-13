@@ -349,7 +349,14 @@ export const transport = () => { try { return bridge ? bridge.transport() : ''; 
 export function h(tag, cls, ...kids) {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
-  for (const k of kids.flat(3)) if (k != null && k !== false) e.append(k.nodeType ? k : String(k));
+  for (const k of kids.flat(3)) if (k != null && k !== false) {
+    if (k.nodeType) e.append(k);
+    else {
+      const value = String(k);
+      if (document.body.dataset.theme === 'orbit-midnight' && !/^(?:input|textarea|option|code|pre)$/i.test(tag) && value.match(ORBIT_PICTOGRAPH)) e.append(rich(value));
+      else e.append(value);
+    }
+  }
   return e;
 }
 
@@ -548,11 +555,25 @@ export const emojiIcon = (e) => EMOJI_ICON[String(e == null ? '' : e).replace(/\
 /** A node for one emoji: its icon when we have one, otherwise the text as typed. */
 /** Names a control that holds only an icon (the icons are aria-hidden), and gives it a tooltip. */
 export function labelled(el, text) { el.setAttribute('aria-label', text); el.title = text; return el; }
-export function emo(e, cls = '') { const n = emojiIcon(e); return n ? icon(n, cls) : document.createTextNode(e == null ? '' : String(e)); }
+// Orbit renders unfamiliar pictographs as a neutral symbol. Stored page/shortcut titles are not modified.
+const ORBIT_PICTOGRAPH = /(?:[0-9#*]\uFE0F?\u20E3|[\u{1F1E6}-\u{1F1FF}]{2}|\p{Extended_Pictographic}(?:\uFE0F|\uFE0E)?[\u{1F3FB}-\u{1F3FF}]*(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\uFE0E)?[\u{1F3FB}-\u{1F3FF}]*)*)/gu;
+const orbitSymbols = () => document.body.dataset.theme === 'orbit-midnight';
+export function emo(e, cls = '') { const n = emojiIcon(e); const s = e == null ? '' : String(e);
+  return n ? icon(n, cls) : orbitSymbols() && s.match(ORBIT_PICTOGRAPH) ? rich(s) : document.createTextNode(s); }
 /** A text with every known emoji swapped for its inline icon (a DocumentFragment, ready for append/replaceChildren). */
 export function rich(text) {
   const frag = document.createDocumentFragment(), s = String(text == null ? '' : text);
   let last = 0, m;
+  if (orbitSymbols()) {
+    ORBIT_PICTOGRAPH.lastIndex = 0;
+    while ((m = ORBIT_PICTOGRAPH.exec(s))) {
+      if (m.index > last) frag.append(s.slice(last, m.index));
+      last = m.index + m[0].length;
+      frag.append(icon(emojiIcon(m[0]) || 'circle-dot', s.slice(last).trim() ? 'm' : ''));
+    }
+    if (last < s.length) frag.append(s.slice(last));
+    return frag;
+  }
   EMOJI_RE.lastIndex = 0;
   while ((m = EMOJI_RE.exec(s))) {
     if (m.index > 0 && s.charCodeAt(m.index - 1) === 0x200D) {
@@ -1070,8 +1091,14 @@ export function olderVersion(a, b) {
 export function renderStatus(el, o = {}) {
   el.pbStatusOptions = o; // for onAppUpdate, which redraws the line at once
   const via = transport();
-  const name = online ? (D.state?.host || 'PC') + (via === 'wifi' ? ' · ' + t('status.wiFi') : via === 'usb' ? ' · ' + t('status.usb') : '') : online === false ? t('panel.pcNotConnected') : t('panel.connecting');
-  const kids = [h('span', 'dot ' + (online ? 'on' : online === false ? 'off' : '')), h('span', null, name)];
+  const orbit = document.body.dataset.theme === 'orbit-midnight';
+  const name = online ? (D.state?.host || 'PC') + (!orbit && via === 'wifi' ? ' · ' + t('status.wiFi') : !orbit && via === 'usb' ? ' · ' + t('status.usb') : '') : online === false ? t('panel.pcNotConnected') : t('panel.connecting');
+  const kids = [h('span', 'dot ' + (online ? 'on' : online === false ? 'off' : '')), h('span', 'status-host', name)];
+  if (orbit && online && (via === 'wifi' || via === 'usb')) {
+    const link = h('span', 'status-link', icon(via === 'wifi' ? 'wifi' : 'usb'));
+    link.setAttribute('aria-label', t(via === 'wifi' ? 'status.wiFi' : 'status.usb'));
+    kids.push(link);
+  }
   const bat = phoneBattery();
   if (bat) kids.push(h('span', 'sep', '·'), h('span', null, bat));
   for (const p of quotaProviders()) {
@@ -1117,6 +1144,13 @@ export function renderStatus(el, o = {}) {
   }
   // the rebuild replaces the update notice: a keyboard that was on it stays on it
   const hadFocus = el.contains(document.activeElement) && document.activeElement.matches('[data-app-update]');
+  // Status receives frequent state frames; avoid rebuilding identical DOM and triggering layout.
+  // Include markup, not merely text: connection dots and icon-only status can change independently.
+  if (orbit) {
+    const signature = kids.map(k => k.outerHTML || k.textContent).join('|');
+    if (el.pbOrbitStatusSignature === signature) return;
+    el.pbOrbitStatusSignature = signature;
+  } else el.pbOrbitStatusSignature = null;
   el.replaceChildren(...kids);
   if (hadFocus) el.querySelector('[data-app-update]')?.focus();
   // Too long for the widget: drop the quota summaries, the most dispensable part.
@@ -3096,6 +3130,7 @@ function idleDue() {
 function softGo(i) {
   if (i === curPage) return;
   if (scrollBehavior() === 'auto' || Math.abs(i - curPage) === 1) { goPage(i); return; }
+  if (document.body.dataset.theme === 'orbit-midnight') { goPage(i, true); return; }
   pager.classList.add('fade');
   const pausedBefore = pagePaused; // the Back key goes home through here while paused, and that must still work
   setTimeout(() => {
@@ -3729,6 +3764,12 @@ function wrapTo(i, dir) {
   if (wrapping) return;
   haptic();
   if (scrollBehavior() === 'auto' || typeof pager.animate !== 'function') { goPage(i, true); return; }
+  if (document.body.dataset.theme === 'orbit-midnight') {
+    // A wrap never moves the entire viewport outside its safe area. One short opacity-only reveal.
+    goPage(i, true);
+    pager.animate([{ opacity: .86 }, { opacity: 1 }], { duration: 140, easing: 'ease-out' });
+    return;
+  }
   wrapping = true;
   const at = (s) => `translateX(${s * 8}%)`;
   // forwards, so the old page stays out of view until the new one starts to come in
@@ -4233,7 +4274,7 @@ export function applyBurnIn() {
   const shift = d.pixelShift === true && !PREVIEW;
   const distance = d.pixelShiftDistance === 4 || d.pixelShiftDistance === 8 ? d.pixelShiftDistance : 2;
   document.body.classList.toggle('shifted', shift);
-  document.body.classList.toggle('shifted-grid', shift && distance > 2);
+  document.body.classList.toggle('shifted-grid', shift && (distance > 2 || document.body.dataset.theme === 'orbit-midnight'));
   const step = shift ? Math.floor(Date.now() / SHIFT_MS) % SHIFT.length : -1;
   if (step !== shiftStep || distance !== shiftDistance) {
     shiftStep = step;
@@ -4465,7 +4506,8 @@ function applyTheme() {
   document.body.classList.toggle('orbit-refraction-focus', orbit && cfg.display?.orbitRefraction === 'focus');
   const strength = Number(cfg.display?.orbitGlassStrength ?? 70);
   document.body.style.setProperty('--orbit-strength', String(Number.isFinite(strength) ? Math.max(0, Math.min(1, strength / 100)) : .7));
-  depthMotion(name === 'depth' || (orbit && motion === 'fluid'));
+  // Native scroll snap only: scaling a grid during a swipe fights the compositor and pixel-shift transform.
+  depthMotion(name === 'depth');
   orbitMotion(orbit && motion !== 'off');
   return name;
 }
@@ -4918,6 +4960,16 @@ if (!PREVIEW && bridge?.battery) {
 // index.html's boot watchdog waits for this: reaching the end of the module means the panel got through its first
 // render, so a throw anywhere above shows up as a message there instead of a black screen.
 window.__pbUp = true;
+// Only the Android panel, once per WebView boot. Does not block touch, pairing, warnings or the editor preview.
+if (!PREVIEW && bridge && !window.__phoneboxIOS && !reducedMotion.matches && !eInk) {
+  const opening = $('orbitOpening');
+  if (opening) {
+    opening.hidden = false;
+    const remove = () => { opening.hidden = true; };
+    opening.addEventListener('animationend', remove, { once: true });
+    setTimeout(remove, 950); // fails open even on old WebViews
+  }
+}
 // A slow module graph can still arrive after the watchdog spoke: with the boot warning left in place the panel would
 // report a failure while working normally.
 if (window.__pbClear) window.__pbClear('the panel did not finish booting');
