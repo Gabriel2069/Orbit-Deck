@@ -49,3 +49,28 @@ test('Orbit favicon is the new SVG brand',async({page})=>{
   const href=await page.locator('link[rel="icon"]').getAttribute('href');
   expect(href).toContain('/orbit-icon.svg');
 });
+
+test('Orbit notifications stay within compact screens, keep semantic actions and use no backdrop blur', async ({page}) => {
+  await page.setViewportSize({width:640,height:300});
+  await show(page,{theme:'orbit-midnight'});
+  await page.evaluate(async()=> {
+    const {toast}=await import('/panel/main.js');
+    toast('A long notification '.repeat(30),'warn','Orbit notice',Infinity);
+  });
+  const toast=page.locator('#toast');
+  await expect(toast).toHaveClass(/on.*warn.*tap/);
+  await expect(toast).toHaveCSS('backdrop-filter','none');
+  await expect(toast).toHaveCSS('border-radius','20px');
+  await expect(toast).toHaveAttribute('role','button');
+  const rect=await toast.boundingBox();
+  expect(rect.x).toBeGreaterThanOrEqual(16);
+  expect(rect.x+rect.width).toBeLessThanOrEqual(624);
+  expect(rect.y+rect.height).toBeLessThanOrEqual(274);
+  await toast.focus();
+  await toast.press('Enter');
+  await expect(toast).not.toHaveClass(/\bon\b/);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.evaluate(async()=> (await import('/panel/main.js')).toast('Reduced motion','ok'));
+  await expect(toast).toHaveCSS('transition-duration','0s');
+  await expect(toast).toHaveCSS('pointer-events','none');
+});
