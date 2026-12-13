@@ -16,8 +16,7 @@ function point(event) {
   const card = event.target instanceof Element ? event.target.closest(cardSelector) : null;
   if (!card) return clear();
   // Touch uses the lightweight optical layer; true backdrop sampling is reserved for mouse hover.
-  card.classList.toggle('orbit-pointer-mouse', event.pointerType === 'mouse');
-  pending = { card, x: event.clientX, y: event.clientY };
+  pending = { card, x: event.clientX, y: event.clientY, mouse: event.pointerType === 'mouse' };
   if (!raf) raf = requestAnimationFrame(draw);
 }
 function draw() {
@@ -26,6 +25,7 @@ function draw() {
   if (!p || !allowed() || !p.card.isConnected) return clear();
   if (lit && lit !== p.card) lit.classList.remove('orbit-lit', 'orbit-pointer-mouse');
   lit = p.card;
+  lit.classList.toggle('orbit-pointer-mouse', p.mouse);
   const r = lit.getBoundingClientRect();
   if (!r.width || !r.height) return clear();
   const pct = (v, origin, span) => Math.max(0, Math.min(100, (v-origin)/span*100)).toFixed(1) + '%';

@@ -1095,7 +1095,7 @@ export function renderStatus(el, o = {}) {
   const name = online ? (D.state?.host || 'PC') + (!orbit && via === 'wifi' ? ' · ' + t('status.wiFi') : !orbit && via === 'usb' ? ' · ' + t('status.usb') : '') : online === false ? t('panel.pcNotConnected') : t('panel.connecting');
   const kids = [h('span', 'dot ' + (online ? 'on' : online === false ? 'off' : '')), h('span', 'status-host', name)];
   if (orbit && online && (via === 'wifi' || via === 'usb')) {
-    const link = h('span', 'status-link', icon(via === 'wifi' ? 'wifi' : 'usb'));
+    const link = h('span', 'status-link', icon(via === 'wifi' ? 'wifi' : 'plug'));
     link.setAttribute('aria-label', t(via === 'wifi' ? 'status.wiFi' : 'status.usb'));
     kids.push(link);
   }
@@ -1148,7 +1148,7 @@ export function renderStatus(el, o = {}) {
   // Include markup, not merely text: connection dots and icon-only status can change independently.
   if (orbit) {
     const signature = kids.map(k => k.outerHTML || k.textContent).join('|');
-    if (el.pbOrbitStatusSignature === signature) return;
+    if (!kids.some(k => k.classList?.contains('qm')) && el.pbOrbitStatusSignature === signature) return;
     el.pbOrbitStatusSignature = signature;
   } else el.pbOrbitStatusSignature = null;
   el.replaceChildren(...kids);
@@ -4961,7 +4961,7 @@ if (!PREVIEW && bridge?.battery) {
 // render, so a throw anywhere above shows up as a message there instead of a black screen.
 window.__pbUp = true;
 // Only the Android panel, once per WebView boot. Does not block touch, pairing, warnings or the editor preview.
-if (!PREVIEW && bridge && !window.__phoneboxIOS && !reducedMotion.matches && !eInk) {
+if (!PREVIEW && bridge && !window.__phoneboxIOS && !reducedMotion.matches && !eInk && cfg.display?.orbitMotion !== 'off') {
   const opening = $('orbitOpening');
   if (opening) {
     opening.hidden = false;
