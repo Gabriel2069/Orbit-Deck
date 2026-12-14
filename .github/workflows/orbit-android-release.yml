@@ -84,10 +84,10 @@ jobs:
           print('Signed release dispatched for',current)
           PY
   checks:
-    if: (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck 0.11.12 approved Crivo 06 icons')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && (inputs.approved_run || '') == ''
+    if: (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck 0.11.12 Crivo 06 adaptive favicon and native icons')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && (inputs.approved_run || '') == ''
     uses: ./.github/workflows/build.yml
   reuse:
-    if: (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck 0.11.12 approved Crivo 06 icons')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && (inputs.approved_run || '') != ''
+    if: (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck 0.11.12 Crivo 06 adaptive favicon and native icons')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && (inputs.approved_run || '') != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -323,7 +323,7 @@ jobs:
 
   build:
     needs: [checks, reuse]
-    if: ${{ always() && !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck 0.11.12 approved Crivo 06 icons')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && ((needs.checks.result == 'success' && needs.reuse.result == 'skipped') || (needs.checks.result == 'skipped' && needs.reuse.result == 'success')) }}
+    if: ${{ always() && !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck 0.11.12 Crivo 06 adaptive favicon and native icons')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && ((needs.checks.result == 'success' && needs.reuse.result == 'skipped') || (needs.checks.result == 'skipped' && needs.reuse.result == 'success')) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -414,7 +414,7 @@ jobs:
           if-no-files-found: error
   mac:
     needs: [checks, reuse]
-    if: ${{ always() && !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck 0.11.12 approved Crivo 06 icons')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && ((needs.checks.result == 'success' && needs.reuse.result == 'skipped') || (needs.checks.result == 'skipped' && needs.reuse.result == 'success')) }}
+    if: ${{ always() && !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck 0.11.12 Crivo 06 adaptive favicon and native icons')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && ((needs.checks.result == 'success' && needs.reuse.result == 'skipped') || (needs.checks.result == 'skipped' && needs.reuse.result == 'success')) }}
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
