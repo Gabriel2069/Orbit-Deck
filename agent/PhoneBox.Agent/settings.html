@@ -1936,7 +1936,93 @@ section.on { animation:none; } /* route() uses the single canonical finite trans
 // applyEditorScreen(), which reads t(), and the preview-ready listener reads these frames, so a declaration further
 // down the file would be in its temporal dead zone and the whole settings script would stop.
 const t = (k, v) => (window.PhoneBoxI18n ? window.PhoneBoxI18n.t(k, v) : k);
-const tc = (s) => (window.PhoneBoxI18n?.tc ? window.PhoneBoxI18n.tc(s) : s);
+// Orbit Deck PT-BR settings-specific terminology; shared languages and stored values remain intact.
+const orbitSettingsPtBr = Object.freeze({
+  "Automatic": "Automático",
+  "all keys": "todas as teclas",
+  "default": "padrão",
+  "never": "nunca",
+  "1 hour": "1 hora",
+  "Only when it asks for attention": "Somente quando solicitar atenção",
+  "Shown only while its page asks with phonebox.attention(true).": "Exibido apenas enquanto a página solicita atenção com phonebox.attention(true).",
+  "This widget has no additional settings.": "Este widget não tem configurações adicionais.",
+  "Drag a widget here from the palette": "Arraste um widget da biblioteca para cá",
+  "Stack is empty. Drag a widget here from the palette": "A pilha está vazia. Arraste um widget da biblioteca para cá",
+  "＋ Add": "＋ Adicionar",
+  "Click a widget row to edit its settings. Drag rows or use the arrows to reorder.": "Clique em um widget para editar suas configurações. Arraste as linhas ou use as setas para reordenar.",
+  "New page": "Nova página",
+  "Replace the widgets of \"{title}\"": "Substituir os widgets de \"{title}\"",
+  "not seen since the agent started": "não visto desde a inicialização do agente",
+  "connected now": "conectado agora",
+  "Android device": "Dispositivo Android",
+  " over ": " via ",
+  "Exported — it includes command / custom HTML widgets: check them before sharing": "Exportado. Contém widgets de comandos ou HTML personalizado: revise antes de compartilhar.",
+  "Exported": "Exportado",
+  " — remember to save": " · lembre-se de salvar",
+  "downloading and installing… (allow it on the phone if it asks)": "Baixando e instalando… autorize no celular se solicitado.",
+  "Installed — the panel opens in a few seconds": "Instalado. O painel será aberto em alguns segundos.",
+  "Could not install it": "Não foi possível instalar",
+  "Dial left, e.g. [": "Girar à esquerda, ex.: [",
+  "Dial right, e.g. ]": "Girar à direita, ex.: ]",
+  "Dial press, e.g. ctrl+0": "Pressionar o seletor, ex.: ctrl+0",
+  "value": "valor",
+  "seconds": "segundos",
+  "Could not switch": "Não foi possível alternar",
+  "charging": "carregando",
+  "on battery": "usando a bateria",
+  "just now": "agora mesmo",
+  "No report from the phone yet": "Ainda não há informações do celular",
+  "(generated on save)": "(gerado ao salvar)",
+  "Turn on \"Wi-Fi & Tailscale\" in General to accept webhooks from other machines too. From this PC no token is needed.": "Ative \"Wi-Fi e Tailscale\" em Geral para aceitar webhooks de outros computadores. Neste computador, não é necessário um token.",
+  "Id": "ID",
+  "Combine with +, several in a row with commas. Ctrl, Shift, Alt, Win (Cmd on a Mac), letters, digits, F1–F24, enter, tab, esc, space, arrows, home, end, pageup, pagedown, delete, numpad0–numpad9, numpadenter, numpadadd, numpadsubtract, numpadmultiply, numpaddivide, numpaddecimal, playpause, next, prev, mute, volumeup, volumedown.": "Combine teclas com + e separe sequências por vírgulas. Use Ctrl, Shift, Alt, Win (Cmd no Mac), letras, números, F1 a F24, enter, tab, esc, space, arrows, home, end, pageup, pagedown, delete, numpad0 a numpad9, numpadenter, numpadadd, numpadsubtract, numpadmultiply, numpaddivide, numpaddecimal, playpause, next, prev, mute, volumeup e volumedown.",
+  "Typed into whatever window has the focus": "Digitado na janela que estiver em foco",
+  "A value pushed to /api/push/<key> (true / on / 1 = on), or <key>=<value> to be on while the key holds that value. Without it the phone shows the state after each tap.": "Valor enviado a /api/push/<key> (true / on / 1 = ligado) ou <key>=<value> para manter ativo enquanto a chave tiver esse valor. Sem isso, o celular exibe o estado após cada toque.",
+  " (not connected)": " (desconectado)",
+  "Could not load countries from radio-browser.info.": "Não foi possível carregar os países de radio-browser.info.",
+  "Could not import stations from radio-browser.info.": "Não foi possível importar as estações de radio-browser.info.",
+  "Stream check failed": "Falha ao verificar a transmissão",
+  "Unknown": "Desconhecido",
+  "Volume": "Volume",
+  "Muted": "Silenciado",
+  "Overrides the page and global appearance. Inherit restores the preset or parent value.": "Substitui a aparência da página e a global. Herdar restaura o valor do tema ou elemento superior.",
+  "Choose a preset, then adjust individual values. Safe areas and page navigation remain reserved.": "Escolha uma predefinição e ajuste os valores individuais. As áreas seguras e a navegação das páginas são preservadas.",
+  "and": "e",
+  "Version": "Versão",
+  "auto-detected": "detectado automaticamente",
+  "No LAN or Tailscale address found": "Nenhum endereço de rede local ou Tailscale encontrado",
+  "this page": "esta página",
+  "Reset": "Redefinir",
+  "Hello from the settings page": "Olá! Mensagem enviada pelas configurações.",
+  "sent ": "enviado ",
+  "Settings JSON must be an object.": "O JSON de configurações precisa ser um objeto.",
+  "Invalid settings JSON.": "JSON de configurações inválido.",
+  "Icon": "Ícone",
+  "Resize": "Redimensionar",
+  "Drag to reorder": "Arraste para reordenar",
+  "Click to edit settings": "Clique para editar as configurações",
+  "Move up": "Mover para cima",
+  "Move down": "Mover para baixo",
+  "Colour": "Cor",
+  "Pictures a second": "Imagens por segundo",
+  "RTSP transport": "Transporte RTSP",
+  "Live appearance preview": "Prévia da aparência em tempo real",
+  "Could not check": "Não foi possível verificar",
+  "connecting…": "conectando…",
+  "checking…": "verificando…",
+  "Sent — look at the phone": "Enviado. Confira o celular.",
+  "Pushed \"demo\"": "Valor \"demo\" enviado",
+  "The panel refreshes": "O painel será atualizado",
+  "The panel reloads": "O painel será recarregado",
+  "Screen": "Tela",
+  "The real panel with your unsaved changes and live data: tap and swipe it like the phone. Switch back to Layout to move widgets.": "O painel real com alterações ainda não salvas e dados em tempo real. Toque e deslize como no celular. Volte ao Layout para mover os widgets.",
+  "Live preview of the panel": "Prévia do painel em tempo real"
+});
+const tc = (s) => {
+  const i18n = window.PhoneBoxI18n;
+  if (i18n?.getLang() === 'pt-BR' && Object.prototype.hasOwnProperty.call(orbitSettingsPtBr,s)) return orbitSettingsPtBr[s];
+  return i18n?.tc ? i18n.tc(s) : s;
+};
 let appearancePreviewFrame = null, appearancePreviewReady = false, appearancePreviewObserver = null;
 const $ = (id) => document.getElementById(id);
 const h = (tag, attrs = {}, ...kids) => {
@@ -2635,7 +2721,7 @@ function renderPageEditor() {
   $('peHead').replaceChildren(
     h('div', { class: 'card' },
       h('div', { class: 'row', style: { gap: '10px' } },
-        h('input', { type: 'text', class: 'icon-input', value: p.icon || '', maxlength: 8, title: 'Icon', 'aria-label': 'Icon', oninput: (e) => { p.icon = e.target.value; changed(); renderTabsOnly(); } }),
+        h('input', { type: 'text', class: 'icon-input', value: p.icon || '', maxlength: 8, title: tc('Icon'), 'aria-label': tc('Icon'), oninput: (e) => { p.icon = e.target.value; changed(); renderTabsOnly(); } }),
         h('input', { type: 'text', value: p.title || '', placeholder: t('s.js.pageName'), 'aria-label': t('s.js.pageName'), style: { flex: '1', fontSize: '16px', fontWeight: '600' }, oninput: (e) => { p.title = e.target.value; changed(); renderTabsOnly(); } }),
         h('label', { class: 'check', title: t('s.js.showOnPhone') }, h('label', { class: 'switch' },
           h('input', { type: 'checkbox', checked: p.enabled !== false, onchange: (e) => {
@@ -2720,7 +2806,7 @@ function setStage(mode) {
 }
 
 function updateStageText() {
-  const translate = window.PhoneBoxI18n.tc;
+  const translate = tc;
   $('stageHint').textContent = stageMode === 'live'
     ? translate('The real panel with your unsaved changes and live data: tap and swipe it like the phone. Switch back to Layout to move widgets.')
     : '';
@@ -2859,7 +2945,7 @@ function renderCanvas(plan = null) {
     const d = widgetDef(w.type);
     const el = h('div', { class: 'wb' + (i === selWidget ? ' sel' : ''), title: d.name, 'data-i': String(i) },
       h('div', { class: 'wb-in' }, h('span', { class: 'wb-ico' }, rich(d.icon)), h('b', {}, d.name), h('small', {}, widgetSummary(w))),
-      h('span', { class: 'rz', title: 'Resize' }));
+      h('span', { class: 'rz', title: tc('Resize') }));
     el.style.gridArea = `${at.y + 1} / ${at.x + 1} / span ${hh} / span ${ww}`;
     el.addEventListener('pointerdown', (e) => startDrag(e, w, i, e.target.classList.contains('rz') ? 'resize' : 'move'));
 
@@ -3221,7 +3307,7 @@ function renderStackWidgetsOption(w, o) {
         }
       }
     },
-      h('span', { class: 'stack-row-handle', title: 'Drag to reorder' }, '⋮⋮'),
+      h('span', { class: 'stack-row-handle', title: tc('Drag to reorder') }, '⋮⋮'),
       h('input', {
         type: 'checkbox',
         class: 'stack-row-check',
@@ -3230,11 +3316,11 @@ function renderStackWidgetsOption(w, o) {
         onchange: (e) => { e.stopPropagation(); item.enabled = e.target.checked; save(); }
       }),
       h('span', { class: 'stack-row-ico' }, rich(d.icon)),
-      h('span', { class: 'stack-row-name', title: 'Click to edit settings' }, d.name),
+      h('span', { class: 'stack-row-name', title: tc('Click to edit settings') }, d.name),
       h('span', { class: 'stack-row-chevron', title: isOpen ? 'Close settings' : 'Open settings' }, icon(isOpen ? 'chevron-down' : 'chevron-right')),
       h('div', { class: 'stack-row-actions' },
-        h('button', { type: 'button', class: 'stack-btn-sm', title: 'Move up', disabled: i === 0, onclick: (e) => { e.stopPropagation(); move(i, i - 1); } }, icon('chevron-up')),
-        h('button', { type: 'button', class: 'stack-btn-sm', title: 'Move down', disabled: i === items.length - 1, onclick: (e) => { e.stopPropagation(); move(i, i + 1); } }, icon('chevron-down')),
+        h('button', { type: 'button', class: 'stack-btn-sm', title: tc('Move up'), disabled: i === 0, onclick: (e) => { e.stopPropagation(); move(i, i - 1); } }, icon('chevron-up')),
+        h('button', { type: 'button', class: 'stack-btn-sm', title: tc('Move down'), disabled: i === items.length - 1, onclick: (e) => { e.stopPropagation(); move(i, i + 1); } }, icon('chevron-down')),
         h('button', { type: 'button', class: 'stack-btn-sm stack-btn-del', title: t('s.js.remove'), onclick: (e) => { e.stopPropagation(); remove(i); } }, icon('x'))
       )
     );
@@ -4107,7 +4193,7 @@ function renderCalendars() {
     h('input', { type: 'text', value: c.name || '', placeholder: 'Name, e.g. Work', oninput: (e) => { c.name = e.target.value; changed(); } }),
     h('input', { type: 'text', class: 'cal-url', value: c.url || '', placeholder: 'https://calendar.google.com/calendar/ical/…/basic.ics', spellcheck: 'false',
       oninput: (e) => { c.url = e.target.value.trim(); changed(); } }),
-    h('input', { type: 'color', value: c.color || CAL_COLORS[i % CAL_COLORS.length], title: 'Colour', oninput: (e) => { c.color = e.target.value; changed(); } }),
+    h('input', { type: 'color', value: c.color || CAL_COLORS[i % CAL_COLORS.length], title: tc('Colour'), oninput: (e) => { c.color = e.target.value; changed(); } }),
     h('button', { class: 'btn sm danger', onclick: () => { cfg.calendars.splice(i, 1); renderCalendars(); changed(); } }, t('s.js.remove')))));
 }
 $('installApp').onclick = async () => {
@@ -4117,7 +4203,7 @@ $('installApp').onclick = async () => {
     const r = await fetch('/api/phone/install', { method: 'POST' });
     const j = await r.json().catch(() => ({}));
     $('appMissingText').textContent = r.ok ? tc('Installed — the panel opens in a few seconds') : (j.error || tc('Could not install it'));
-  } catch (_) { $('appMissingText').textContent = 'Could not install it'; }
+  } catch (_) { $('appMissingText').textContent = tc('Could not install it'); }
   $('installApp').disabled = false;
   setTimeout(loadInfo, 4000);
 };
@@ -5033,11 +5119,11 @@ $('phoneMicMute').onclick = async () => {
 setInterval(renderPhoneMicState, 2000);
 
 $('obsTest').onclick = async () => {
-  $('obsState').textContent = 'connecting…';
+  $('obsState').textContent = tc('connecting…');
   try {
     const r = await (await fetch('/api/obs-test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg.obs || {}) })).json();
     $('obsState').textContent = r.result;
-  } catch (_) { $('obsState').textContent = 'Could not check'; }
+  } catch (_) { $('obsState').textContent = tc('Could not check'); }
 };
 // ---------------------------------------------------------------- app console
 const consoleKeysText = (p) => (p.keys || []).map((k) => (k.label && k.label !== k.keys ? `${k.label} = ${k.keys}` : k.keys)).join('\n');
@@ -5326,9 +5412,9 @@ function renderCameras() {
       : window.open('/cast?id=' + encodeURIComponent(c.id), '_blank') }, t('s.camera.share')))
       : h('input', { type: 'text', class: 'cal-url', value: c.url || '', placeholder: 'rtsp://user:password@192.168.1.20:554/stream1', spellcheck: 'false', autocomplete: 'off',
         oninput: (e) => { c.url = e.target.value.trim(); changed(); } }),
-    h('select', { title: 'Pictures a second', onchange: (e) => { c.fps = +e.target.value; changed(); } },
+    h('select', { title: tc('Pictures a second'), onchange: (e) => { c.fps = +e.target.value; changed(); } },
       ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => h('option', { value: n, selected: (c.fps || 5) === n }, tcv('{n} fps', { n })))),
-    screen(c) || tab(c) ? null : h('select', { title: 'RTSP transport', onchange: (e) => { c.transport = e.target.value; changed(); } },
+    screen(c) || tab(c) ? null : h('select', { title: tc('RTSP transport'), onchange: (e) => { c.transport = e.target.value; changed(); } },
       ...[['tcp', 'TCP'], ['udp', 'UDP']].map(([v, l]) => h('option', { value: v, selected: (c.transport || 'tcp') === v }, l))),
     h('button', { class: 'btn sm danger', onclick: () => { cfg.cameras.sources.splice(i, 1); renderCameras(); changed(); } }, t('s.js.remove')))));
   // there is one screen
@@ -5392,7 +5478,7 @@ $('calAdd').onclick = () => {
 // ---------------------------------------------------------------- rules
 // The trigger, action, priority and preset tables below are English text that the phone's dictionary cannot key by
 // name: they are translated by their English text through the same catalog lookup the widget catalog uses.
-const tl = (s) => (window.PhoneBoxI18n?.tc ? window.PhoneBoxI18n.tc(s) : s);
+const tl = (s) => tc(s);
 const TRIGGERS = {
   'session-waiting': { label: 'an AI session needs me', match: 'any project (or: api|docs, codex)' },
   'session-busy': { label: 'an AI session is working', match: 'any project (or: api|docs, codex)' },
@@ -6360,8 +6446,8 @@ function renderControlSettings() {
         h('span', { class: 'stack-row-ico' }, emo('📻')),
         h('span', { class: 'stack-row-name', title: station.target || '' }, station.label || station.id),
         h('div', { class: 'stack-row-actions' },
-          h('button', { type: 'button', class: 'stack-btn-sm', title: 'Move up', disabled: !!q || idx === 0, onclick: (e) => { e.stopPropagation(); moveRadio(idx, idx - 1); } }, '▲'),
-          h('button', { type: 'button', class: 'stack-btn-sm', title: 'Move down', disabled: !!q || idx === radios.length - 1, onclick: (e) => { e.stopPropagation(); moveRadio(idx, idx + 1); } }, '▼')
+          h('button', { type: 'button', class: 'stack-btn-sm', title: tc('Move up'), disabled: !!q || idx === 0, onclick: (e) => { e.stopPropagation(); moveRadio(idx, idx - 1); } }, '▲'),
+          h('button', { type: 'button', class: 'stack-btn-sm', title: tc('Move down'), disabled: !!q || idx === radios.length - 1, onclick: (e) => { e.stopPropagation(); moveRadio(idx, idx + 1); } }, '▼')
         )
       );
       return row;
@@ -6646,7 +6732,7 @@ function renderAppearanceSettings() {
     preview.hidden = !preview.hidden;
     toggle.textContent = preview.hidden ? t('s.appearance.showPreview') : t('s.appearance.hidePreview');
     if (!appearancePreviewFrame && !preview.hidden) {
-      appearancePreviewFrame = h('iframe', { src: '../panel/?preview=1', title: 'Live appearance preview' });
+      appearancePreviewFrame = h('iframe', { src: '../panel/?preview=1', title: tc('Live appearance preview') });
       preview.append(appearancePreviewFrame);
       appearancePreviewObserver = new ResizeObserver(fitAppearancePreview);
       appearancePreviewObserver.observe(preview);
@@ -6702,6 +6788,8 @@ function applyLanguageUi(langPref) {
   if ($('langSel')) $('langSel').value = I18n.getPref();
   if ($('displayLangSel')) $('displayLangSel').value = I18n.getPref();
   I18n.applyDom();
+  document.title = I18n.getLang() === 'pt-BR' ? 'Orbit Deck · Ajustes' : 'Orbit Deck Settings';
+  $('screenSeg')?.setAttribute('aria-label', tc('Screen'));
   renderLhmSetup();
   updateStageText();
   $('chargeRangeAnd').textContent = tc('and');
@@ -7183,7 +7271,7 @@ function renderUpdate(u) {
   $('updState').textContent = s.error ? s.error : s.state !== 'idle' ? s.state + '…' : '';
 }
 $('updCheck').onclick = async () => {
-  $('updState').textContent = 'checking…';
+  $('updState').textContent = tc('checking…');
   await fetch('/api/update/check', { method: 'POST' });
   loadInfo();
 };
@@ -7917,7 +8005,7 @@ $('modalClose').onclick = closeModal;
 $('lanPair').onclick = pairOverWifi;
 $('modal').onclick = (e) => { if (e.target.id === 'modal') closeModal(); };
 const whTry = (fn, ok) => async () => { try { await fn(); toast(tc(ok)); loadPushed(); } catch (e) { toast(e.message, true); } };
-$('whNotify').onclick = whTry(() => postJson('/api/notify', { title: 'PhoneBox', text: tc('Hello from the settings page'), level: 'ok' }), 'Sent — look at the phone');
+$('whNotify').onclick = whTry(() => postJson('/api/notify', { title: 'Orbit Deck', text: tc('Hello from the settings page'), level: 'ok' }), 'Sent — look at the phone');
 $('whPush').onclick = whTry(() => postJson('/api/push/demo', { value: Math.round(Math.random() * 100), unit: '%', sub: tc('sent ') + new Date().toLocaleTimeString() }), 'Pushed "demo"');
 $('whRefresh').onclick = whTry(() => postJson('/api/refresh'), 'The panel refreshes');
 $('whReload').onclick = whTry(() => postJson('/api/refresh?reload=1'), 'The panel reloads');

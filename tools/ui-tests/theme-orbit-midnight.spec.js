@@ -125,3 +125,20 @@ test('Midnight Finish uses optical device art and vector navigation without movi
   await expect(page.locator('#pages > .orbit-device-art')).toBeHidden();
   await expect(page.locator('#idxFilter')).toBeVisible();
 });
+
+test('Orbit settings PT-BR finishes local labels and keeps other language choices',async({page})=>{
+  await page.goto('/settings/#pages');
+  await expect(page.locator('#langSel option[value="pt-BR"]')).toHaveCount(1);
+  const result=await page.evaluate(()=>{
+    const i18n=window.PhoneBoxI18n;
+    const previous=i18n.getPref();
+    i18n.setLang('pt-BR');
+    const br=[tc('Move up'),tc('Could not install it'),tc('Live appearance preview'),tc('Invalid settings JSON.')];
+    i18n.setLang('en');
+    const en=tc('Move up');
+    i18n.setLang(previous);
+    return {br,en};
+  });
+  expect(result.br).toEqual(['Mover para cima','Não foi possível instalar','Prévia da aparência em tempo real','JSON de configurações inválido.']);
+  expect(result.en).toBe('Move up');
+});

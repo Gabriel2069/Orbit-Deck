@@ -212,22 +212,22 @@ internal static class MacMenuBar
     {
         string? symbol = title switch
         {
-            "Waiting for a phone…" => "iphone",
-            "Open Settings" => "gearshape",
+            "Aguardando celular…" => "iphone",
+            "Ajustes…" => "gearshape",
             "Orbit Deck · Desk" => "desktopcomputer",
             "Orbit Deck · Eco" => "leaf",
-            "Orbit Link · Off" => "link",
-            "Confirm left" => "arrow.left",
-            "Confirm right" => "arrow.right",
-            "Turn Orbit Link Off" => "link.badge.minus",
-            "Orbit Deck · Gaming (Quit)" => "gamecontroller",
-            "Install update" => "arrow.down.circle",
-            "Check for Updates" => "arrow.triangle.2.circlepath",
-            "Restart Agent" => "arrow.clockwise",
-            "Show Log" => "doc.text",
-            "Open Config Folder" => "folder",
-            "Start at Login" => "person.crop.circle",
-            "Quit Orbit Deck" => "power",
+            "Orbit Link · Desativado" => "link",
+            "Confirmar à esquerda" => "arrow.left",
+            "Confirmar à direita" => "arrow.right",
+            "Desativar Orbit Link" => "link.badge.minus",
+            "Orbit Deck · Gaming (Encerrar)" => "gamecontroller",
+            "Instalar atualização" => "arrow.down.circle",
+            "Buscar atualizações…" => "arrow.triangle.2.circlepath",
+            "Reiniciar Orbit Deck" => "arrow.clockwise",
+            "Exibir registro" => "doc.text",
+            "Abrir pasta de configurações" => "folder",
+            "Iniciar ao entrar" => "person.crop.circle",
+            "Encerrar Orbit Deck" => "power",
             _ => null
         };
         if (symbol is null) return;
@@ -290,9 +290,9 @@ internal static class MacMenuBar
     /// <summary>The status line: a phone over Wi-Fi counts as connected too, as in the settings (#1161).</summary>
     internal static string PhoneTitle(string? via) => via switch
     {
-        null => "Waiting for a phone…",
-        "USB" => "Phone connected",
-        _ => $"Phone connected ({via})",
+        null => "Aguardando celular…",
+        "USB" => "Celular conectado",
+        _ => $"Celular conectado ({via})",
     };
 
     /// <summary>The menu: what the agent is doing, and what the user can ask of it.</summary>
@@ -310,7 +310,7 @@ internal static class MacMenuBar
             var status = link.Status();
             var code = status.State == "pending" ? status.Code : null;
             if (left) leftCode = code; else rightCode = code;
-            return code is null ? "Orbit Link" : $"Confirm {code} · Galaxy on the {(left ? "left" : "right")}";
+            return code is null ? "Orbit Link" : $"Confirmar {code} · Galaxy à {(left ? "esquerda" : "direita")}";
         }
         void Confirm(bool left)
         {
@@ -328,38 +328,38 @@ internal static class MacMenuBar
         return
         [
             new("Orbit Deck " + AppPaths.Version),
-            new("Waiting for a phone…", DynamicTitle: () => PhoneTitle(ApprovalStore.LinkVia(adb.Connected))),
+            new("Aguardando celular…", DynamicTitle: () => PhoneTitle(ApprovalStore.LinkVia(adb.Connected))),
             MenuEntry.Separator,
-            new("Open Settings", () => Open(settingsUrl), Key: ","),
+            new("Ajustes…", () => Open(settingsUrl), Key: ","),
             MenuEntry.Separator,
             new("Orbit Deck · Desk", () => SelectPower(false), Checked: () => !power.Eco),
             new("Orbit Deck · Eco", () => SelectPower(true), Checked: () => power.Eco),
             MenuEntry.Separator,
-            new("Orbit Link · Off", DynamicTitle: () => link.Status().State switch
+            new("Orbit Link · Desativado", DynamicTitle: () => link.Status().State switch
             {
-                "pending" => "Orbit Link · Compare the Galaxy code",
-                "armed" => "Orbit Link · Ready",
-                "active" => "Orbit Link · Controlling",
-                _ => "Orbit Link · Off (start on Galaxy)"
+                "pending" => "Orbit Link · Compare o código no Galaxy",
+                "armed" => "Orbit Link · Pronto",
+                "active" => "Orbit Link · Controle ativo",
+                _ => "Orbit Link · Desativado (inicie no Galaxy)"
             }),
-            new("Confirm left", () => Confirm(true), DynamicTitle: () => ConfirmTitle(true), Visible: () => link.Status().State == "pending"),
-            new("Confirm right", () => Confirm(false), DynamicTitle: () => ConfirmTitle(false), Visible: () => link.Status().State == "pending"),
-            new("Turn Orbit Link Off", link.Stop, Visible: () => link.Status().State is "pending" or "armed" or "active"),
-            new("Orbit Deck · Gaming (Quit)", () => { _quitting = true; AppRestart.Requested = false; life.StopApplication(); }),
+            new("Confirmar à esquerda", () => Confirm(true), DynamicTitle: () => ConfirmTitle(true), Visible: () => link.Status().State == "pending"),
+            new("Confirmar à direita", () => Confirm(false), DynamicTitle: () => ConfirmTitle(false), Visible: () => link.Status().State == "pending"),
+            new("Desativar Orbit Link", link.Stop, Visible: () => link.Status().State is "pending" or "armed" or "active"),
+            new("Orbit Deck · Gaming (Encerrar)", () => { _quitting = true; AppRestart.Requested = false; life.StopApplication(); }),
             MenuEntry.Separator,
-            new("Install update", () => _ = updates.ApplyAsync(), DynamicTitle: () => "Install update " + updates.Status().Latest,
+            new("Instalar atualização", () => _ = updates.ApplyAsync(), DynamicTitle: () => "Instalar atualização " + updates.Status().Latest,
                 Visible: () => updates.Status() is { AgentUpdate: true } or { AppUpdate: true }),
-            new("Check for Updates", () => _ = updates.CheckAsync()),
-            new("Restart Agent", () => { AppRestart.Requested = true; life.StopApplication(); }),
+            new("Buscar atualizações…", () => _ = updates.CheckAsync()),
+            new("Reiniciar Orbit Deck", () => { AppRestart.Requested = true; life.StopApplication(); }),
             MenuEntry.Separator,
-            new("Show Log", () => Open(AppPaths.LogPath)),
-            new("Open Config Folder", () => Open(configDir)),
+            new("Exibir registro", () => Open(AppPaths.LogPath)),
+            new("Abrir pasta de configurações", () => Open(configDir)),
             // read again each time it is drawn: setup.sh may have been run, or removed, since the menu was built
-            new("Start at Login", app is null ? null : () => { if (!MacLoginItem.OtherLoginItem) MacLoginItem.Set(!MacLoginItem.Enabled); },
-                DynamicTitle: () => MacLoginItem.OtherLoginItem ? "Start at Login (set up by setup.sh)" : "Start at Login",
+            new("Iniciar ao entrar", app is null ? null : () => { if (!MacLoginItem.OtherLoginItem) MacLoginItem.Set(!MacLoginItem.Enabled); },
+                DynamicTitle: () => MacLoginItem.OtherLoginItem ? "Iniciar ao entrar (configurado pelo setup.sh)" : "Iniciar ao entrar",
                 Checked: () => MacLoginItem.Enabled || MacLoginItem.OtherLoginItem, Enabled: () => app is not null && !MacLoginItem.OtherLoginItem),
             MenuEntry.Separator,
-            new("Quit Orbit Deck", () => { _quitting = true; life.StopApplication(); }, Key: "q"),
+            new("Encerrar Orbit Deck", () => { _quitting = true; life.StopApplication(); }, Key: "q"),
         ];
     }
 
@@ -370,7 +370,7 @@ internal static class MacMenuBar
 }
 
 /// <summary>
-/// "Start at Login" for PhoneBox.app: a launchd agent that opens the app when the user logs in. setup.sh's own agent
+/// "Iniciar ao entrar" for PhoneBox.app: a launchd agent that opens the app when the user logs in. setup.sh's own agent
 /// (net.oxog.phonebox.agent) is a different thing and takes precedence; running both would start two instances (setup.sh
 /// and install.sh remove this one, and the menu greys the item out while the other exists).
 /// It opens the app by its bundle identifier, not by the path it had when the item was ticked: that path may be a mounted
