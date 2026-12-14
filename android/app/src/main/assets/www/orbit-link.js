@@ -6,7 +6,7 @@ export function installOrbitLink({native, headers, icon, toast, idle}) {
   button.id = 'orbitLinkToggle'; button.className = 'ov-pc orbit-link-control'; button.type = 'button';
   button.setAttribute('role','switch'); button.setAttribute('aria-checked','false');
   const symbol = document.createElement('span'); symbol.className = 'ol-symbol'; symbol.setAttribute('aria-hidden','true');
-  symbol.innerHTML = '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="2" y="4" width="17" height="13" rx="2.5"/><path d="M7 21h8M11 17v4M18 12l8 7-5 .5 1 4-3 1-2-4-3 3V12z" fill="currentColor" stroke="none"/></svg>';
+  symbol.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(180 50 50)"><g transform="translate(2 2) scale(4)" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0 .9-5.8 M17.47 2.93a5 5 0 0 0-4 .54l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></g></g></svg>';
   const copy = document.createElement('span'); copy.className='ol-copy';
   const name = document.createElement('b'); name.textContent='Orbit Link';
   const status = document.createElement('small'); status.setAttribute('aria-live','polite');
