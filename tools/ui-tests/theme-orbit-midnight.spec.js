@@ -80,7 +80,8 @@ test('Orbit notifications stay within compact screens, keep semantic actions and
   for(const theme of ['light','dark']){
     await page.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);
     await expect(page.locator('header').first()).toHaveCSS('backdrop-filter','none');
-    await expect(page.locator('header').first()).toHaveCSS('background-color',theme==='light'?'rgb(240, 245, 250)':'rgb(12, 16, 27)');
+    await expect(page.locator('header').first()).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+    await expect(page.locator('html')).toHaveCSS('background-color',theme==='light'?'rgb(240, 245, 250)':'rgb(12, 16, 27)');
   }
   await page.emulateMedia({reducedMotion:'reduce'});
   await expect(page.locator('.toast').first()).toHaveCSS('transition-duration','0s');
@@ -161,4 +162,29 @@ test('Click composition places the brand inside the floating sidebar and actions
   await page.setViewportSize({width:390,height:844});
   await expect(page.locator('#nav')).toHaveCSS('position','static');
   await expect(page.locator('#hdr #save')).toBeVisible();
+});
+
+test('Midnight surface repair keeps one canvas and panels inside the content column',async({page})=>{
+  await page.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});
+  await page.setViewportSize({width:1280,height:800});
+  await page.goto('/settings/#s/device/display');
+  await expect(page.locator('html')).toHaveCSS('background-attachment','fixed');
+  await expect(page.locator('body')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+  await expect(page.locator('#hdr')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+  await expect(page.locator('#general > .card:visible')).toHaveCount(1);
+  const card=page.locator('#general > .card:visible');
+  await expect(card).toHaveCSS('border-radius','19px');
+  for (const width of [1280,1024,390]) {
+    await page.setViewportSize({width,height:800});
+    const panel=await card.boundingBox(), main=await page.locator('main').boundingBox();
+    expect(panel.x).toBeGreaterThanOrEqual(main.x-1);
+    expect(panel.x+panel.width).toBeLessThanOrEqual(main.x+main.width+1);
+  }
+  await page.setViewportSize({width:1280,height:800});
+  await page.goto('/settings/#pages');
+  await expect(page.locator('#stage')).toBeVisible();
+  const stage=await page.locator('#stage').boundingBox(), art=await page.locator('#pages > .orbit-device-art').boundingBox();
+  if(art) expect(stage.y).toBeGreaterThanOrEqual(art.y+art.height-1);
+  const editor=await page.locator('#pageEditor').boundingBox();
+  expect(stage.x+stage.width).toBeLessThanOrEqual(editor.x+editor.width+1);
 });
