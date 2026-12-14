@@ -836,15 +836,111 @@ section.on { animation:none; } /* route() uses the single canonical finite trans
   #nav .orbit-index-symbol { width:20px;height:20px; }
 }
 
+
+/* Click composition: one floating navigation surface, one content column.
+   The Deck retains its deeper index and wide layout editor. No device-side changes. */
+.layout { grid-template-columns:252px minmax(0,1fr); gap:0; max-width:1440px; padding:12px; align-items:start; }
+#nav { top:12px; max-height:calc(100dvh - 24px); padding:14px; gap:0; }
+.om-brand { display:flex; align-items:center; gap:12px; padding:4px 4px 19px; }
+.om-brand > svg { flex:none; width:42px;height:42px;padding:5px;border:1px solid var(--orbit-edge);border-radius:13px;background:var(--orbit-chrome);box-shadow:inset 0 1px var(--orbit-highlight); }
+.om-brand-kicker { display:block;font-size:10px;letter-spacing:2.4px;font-weight:650;color:var(--muted);line-height:1.3; }
+.om-brand h1 { margin:2px 0 0;font-size:22px;font-weight:650;line-height:1.1;letter-spacing:-.03em; }
+#nav .idx-filter { margin-bottom:16px; }
+#nav .idx-group { margin-bottom:14px; }
+#nav .idx-title,#nav .idx-sub { min-height:27px; padding-inline:8px;font-size:10px;letter-spacing:.09em;color:var(--muted); }
+#nav a { min-height:38px; padding:5px 8px; gap:8px; position:relative; }
+#nav .orbit-index-symbol { width:27px;height:27px;border-radius:8px; }
+#nav .orbit-index-symbol::before { width:15px;height:15px; }
+#nav a.on { background:color-mix(in srgb,var(--accent) 17%,var(--panel)); border-color:color-mix(in srgb,var(--accent) 50%,var(--orbit-edge));box-shadow:inset 0 1px var(--orbit-highlight); }
+#nav a.on::before { content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:17px;border-radius:3px;background:var(--accent); }
+#nav a .st { max-width:58px;font-size:10px; }
+.om-sidebar-footer { display:flex;align-items:center;gap:6px;padding:12px 2px 1px;margin-top:10px;border-top:1px solid var(--orbit-edge);color:var(--muted);font-size:10px;white-space:nowrap; }
+.om-sidebar-footer .ver { margin-inline-start:auto;font-variant-numeric:tabular-nums; }
+.om-footer-dot { width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none; }
+.layout > main { width:100%;min-width:0;padding:12px 26px 28px; }
+body.solo .layout > main { max-width:912px;justify-self:center; }
+#hdr { position:relative;top:auto;display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:0 0 18px;margin:0 0 18px;border:0;border-bottom:1px solid var(--orbit-edge);background-image:none;box-shadow:none; }
+.om-heading { display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:0; }
+.om-heading-text { flex:1;min-width:0; }
+.om-page-name { font-size:30px;line-height:1.16;font-weight:650;letter-spacing:-.035em;overflow-wrap:anywhere; }
+.om-page-context { margin-top:5px;color:var(--muted);font-size:13px;line-height:1.4;overflow-wrap:anywhere; }
+.om-page-context:empty { display:none; }
+#hdr .pill { flex:none;max-width:45%;padding:8px 12px;gap:7px;font-size:12px;line-height:1.3; }
+#hdr .pill i { width:7px;height:7px;flex:none;margin-top:4px; }
+.om-toolbar { display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0; }
+.om-toolbar .btn { font-size:12px;min-height:32px;padding:6px 11px; }
+.om-toolbar #themeSel,.om-toolbar #langSel { min-height:32px;max-width:150px!important; }
+.om-toolbar #openPhoneSplit { margin-inline-start:auto; }
+.om-toolbar .dirty { margin-inline-start:0; }
+#crumb { margin-bottom:10px; }
+section > h2 { font-size:23px;letter-spacing:-.025em; }
+#pages > h2 { font-size:24px; }
+body.solo #general > .card { border-radius:24px;padding:20px; }
+body.solo #general > .card > h3 { font-size:23px;gap:12px; }
+body.solo #general > .card > h3::before { width:28px;height:28px; }
+#pageEditor { min-width:0; }
+#pages .pages-layout { gap:16px; }
+#pages #stage { border:1px solid var(--orbit-edge);padding:14px; }
+@media(min-width:1250px) {
+  #pages > .orbit-device-art { width:166px;height:82px; }
+  #pages > h2,#pages > .lead { max-width:calc(100% - 180px); }
+}
+@media (min-width:801px) and (max-width:1100px) {
+  .layout { grid-template-columns:220px minmax(0,1fr); }
+  .layout > main { padding-inline:20px; }
+  #nav { padding:12px; }
+}
+@media(max-width:800px) {
+  .layout { grid-template-columns:minmax(0,1fr);padding:12px;gap:14px; }
+  #nav { position:static;max-height:45vh;padding:12px; }
+  .om-brand { padding-bottom:12px; }
+  .om-brand > svg { width:34px;height:34px; }
+  .om-brand h1 { font-size:19px; }
+  .layout > main { padding:4px 6px 20px; }
+  .om-page-name { font-size:25px; }
+  #hdr { gap:10px;margin-bottom:14px;padding-bottom:14px; }
+  .om-toolbar #openPhoneSplit { margin-inline-start:0; }
+  .om-toolbar #themeSel,.om-toolbar #langSel { max-width:100%!important; }
+  body.solo #general > .card { padding:16px;border-radius:19px; }
+}
+@media(max-width:420px) {
+  .layout { padding:8px; }
+  .layout > main { padding-inline:2px; }
+  .om-heading { align-items:flex-start;flex-wrap:wrap; }
+  #hdr .pill { max-width:100%; }
+  .om-toolbar .btn { white-space:normal; }
+  #pages #stage { padding:8px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #nav a,#nav a::before,#nav .orbit-index-symbol,.om-toolbar .btn { transition:none!important;animation:none!important; }
+}
+
 </style>
 </head>
 <body>
-<header id="hdr">
-  <svg aria-hidden="true" width="28" height="28" viewBox="0 0 256 256"><defs><linearGradient id="deck-crivo-header" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="256" y2="256"><stop stop-color="#A8D1FF"/><stop offset="1" stop-color="#3D63A6"/></linearGradient></defs><g fill="none" stroke="url(#deck-crivo-header)" stroke-linecap="round" stroke-linejoin="round"><path d="M42 171 C32 155 29 139 29 120 C29 66 72 27 128 27 C184 27 227 69 227 124 C227 180 190 211 141 211 H64" stroke-width="30.72"/><path d="M125 211 V131" stroke-width="30.72"/></g></svg>
-  <h1>Orbit Deck</h1><span class="ver" id="ver"></span>
-  <span class="pill" id="phone"><i></i><span data-i18n="s.phoneStatus">Phone…</span></span>
-  <button class="btn sm upd-top" id="updTop" hidden></button>
-  <div class="spacer"></div>
+
+
+<div class="layout">
+  <nav id="nav" aria-label="Settings" data-i18n-aria="s.idx.nav">
+    <div class="om-brand"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 256 256"><defs><linearGradient id="deck-crivo-header" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="256" y2="256"><stop stop-color="#A8D1FF"/><stop offset="1" stop-color="#3D63A6"/></linearGradient></defs><g fill="none" stroke="url(#deck-crivo-header)" stroke-linecap="round" stroke-linejoin="round"><path d="M42 171 C32 155 29 139 29 120 C29 66 72 27 128 27 C184 27 227 69 227 124 C227 180 190 211 141 211 H64" stroke-width="30.72"/><path d="M125 211 V131" stroke-width="30.72"/></g></svg><div><span class="om-brand-kicker">ORBIT</span><h1>Deck</h1></div></div>
+    <div class="idx-filter">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" id="idxFilter" data-i18n-placeholder="s.idx.filter" data-i18n-title="s.idx.filter" placeholder="Filter settings" title="Filter settings">
+    </div>
+    <div id="idxList"></div>
+    <p id="idxEmpty" hidden><span data-i18n="s.idx.empty">No setting matches</span><button class="btn sm" id="idxClear" data-i18n="s.idx.clear">Clear</button></p>
+    <div class="om-sidebar-footer"><span class="om-footer-dot" aria-hidden="true"></span><span>Orbit Midnight</span><span class="ver" id="ver"></span></div>
+  </nav>
+
+  <main>
+    <header id="hdr">
+      <div class="om-heading">
+        <div class="om-heading-text"><div class="om-page-name" aria-hidden="true"></div><div class="om-page-context" aria-hidden="true"></div></div>
+        <span class="pill" id="phone"><i></i><span data-i18n="s.phoneStatus">Phone…</span></span>
+      </div>
+      <div class="om-toolbar">
+        <button class="btn sm upd-top" id="updTop" hidden></button>
+
   <select id="themeSel" data-i18n-title="s.display.theme" data-i18n-aria="s.display.theme" title="Theme" aria-label="Theme" style="padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);font-size:12.5px;max-width:160px">
     <option value="auto" data-i18n="lang.auto">Follow system</option>
     <option value="light" data-i18n="s.colorScheme.light">Light</option>
@@ -860,19 +956,8 @@ section.on { animation:none; } /* route() uses the single canonical finite trans
   </span>
   <button class="btn" id="revert" disabled data-i18n="s.revert">Revert</button>
   <button class="btn primary" id="save" disabled data-i18n="s.save">Save</button>
-</header>
-
-<div class="layout">
-  <nav id="nav" aria-label="Settings" data-i18n-aria="s.idx.nav">
-    <div class="idx-filter">
-      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input type="search" id="idxFilter" data-i18n-placeholder="s.idx.filter" data-i18n-title="s.idx.filter" placeholder="Filter settings" title="Filter settings">
-    </div>
-    <div id="idxList"></div>
-    <p id="idxEmpty" hidden><span data-i18n="s.idx.empty">No setting matches</span><button class="btn sm" id="idxClear" data-i18n="s.idx.clear">Clear</button></p>
-  </nav>
-
-  <main>
+      </div>
+    </header>
     <p id="crumb" hidden></p>
     <section id="pages" class="on">
       <svg class="orbit-device-art" aria-hidden="true" focusable="false" viewBox="0 0 190 94" xmlns="http://www.w3.org/2000/svg">
@@ -8288,8 +8373,15 @@ function route({ keepView = false } = {}) {
   document.querySelectorAll('section').forEach((s) => s.classList.toggle('on', s.id === id));
   applyFocus(focused ? r : null, keepView);
   markIndex({ reveal: !keepView });
+  const row = document.querySelector('#nav a.on');
+  const area = row?.closest('[data-area]')?.dataset.area || (focused ? r.area : 'layout');
+  const name = areaTitle(area) || (area === 'more' ? t('s.idx.more') : '') || t('s.idx.nav');
+  const context = row?.querySelector('.nm')?.textContent || (focused ? cardTitle(cardBySlug(r.slug) || document.createElement('div')) : t('s.nav.' + id));
+  const heading = document.querySelector('.om-page-name'), detail = document.querySelector('.om-page-context');
+  if (heading && heading.textContent !== name) heading.textContent = name;
+  if (detail && detail.textContent !== context) detail.textContent = context;
   if (id === 'webhooks') loadPushed();
-  if (focused && !keepView) window.scrollTo(0, 0);
+  if (!keepView) window.scrollTo(0, 0);
   fitLeads();
 }
 // Midnight navigation: one finite animation for deliberate route changes, never on live data or saves.

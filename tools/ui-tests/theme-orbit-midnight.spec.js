@@ -142,3 +142,23 @@ test('Orbit settings PT-BR finishes local labels and keeps other language choice
   expect(result.br).toEqual(['Mover para cima','Não foi possível instalar','Prévia da aparência em tempo real','JSON de configurações inválido.']);
   expect(result.en).toBe('Move up');
 });
+
+test('Click composition places the brand inside the floating sidebar and actions in the content column',async({page})=>{
+  await page.setViewportSize({width:1280,height:800});
+  await page.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});
+  await page.goto('/settings/#pages');
+  await expect(page.locator('#nav .om-brand')).toBeVisible();
+  await expect(page.locator('main > #hdr .om-heading')).toBeVisible();
+  await expect(page.locator('main > #hdr #save')).toBeVisible();
+  await expect(page.locator('#nav #ver')).toBeVisible();
+  await expect(page.locator('#nav')).toHaveCSS('top','12px');
+  const nav=await page.locator('#nav').boundingBox(), main=await page.locator('main').boundingBox();
+  expect(main.x).toBeGreaterThanOrEqual(nav.x+nav.width-1);
+  await page.goto('/settings/#s/device/display');
+  await expect(page.locator('#general .card:visible')).toHaveCount(1);
+  await expect(page.locator('.om-page-name')).not.toHaveText('');
+  await expect(page.locator('#hdr #phone')).toBeVisible();
+  await page.setViewportSize({width:390,height:844});
+  await expect(page.locator('#nav')).toHaveCSS('position','static');
+  await expect(page.locator('#hdr #save')).toBeVisible();
+});
