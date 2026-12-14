@@ -551,3 +551,38 @@ body[data-theme="orbit-midnight"]:not(.e-ink).orbit-motion-subtle { --orbit-quic
   body[data-theme="orbit-midnight"]:not(.e-ink) :is(.ic,.key,.deck-button,.chip-btn,.ps-btn):active { transform:none; }
 }
 body[data-theme="orbit-midnight"]:not(.e-ink).orbit-motion-off :is(.ic,.key,.deck-button,.chip-btn,.ps-btn):active { transform:none; }
+
+/* Midnight Finish · individually tuned optics. No new GPU filters or animation loops.
+   Geometry, media artwork fitting, fader travel, semantic metric colours and user overrides remain intact. */
+body[data-theme="orbit-midnight"]:not(.e-ink) .page .w.card[data-widget-surface="glass"].w-clock:not(.orbit-lit) {
+  background:radial-gradient(ellipse at 92% 4%,rgba(167,201,246,calc(.17 * var(--tile-fill,1))),transparent 67%),
+    linear-gradient(152deg,rgba(35,53,77,calc(.90 * var(--tile-fill,1))),rgba(16,24,38,calc(.94 * var(--tile-fill,1))));
+}
+body[data-theme="orbit-midnight"]:not(.e-ink) .page .w.card[data-widget-surface="glass"].w-stat:not(.orbit-lit) {
+  background:radial-gradient(ellipse at 0% 0%,rgba(167,201,246,calc(.12 * var(--tile-fill,1))),transparent 66%),
+    linear-gradient(150deg,rgba(32,47,66,calc(.88 * var(--tile-fill,1))),rgba(23,33,49,calc(.95 * var(--tile-fill,1))));
+}
+body[data-theme="orbit-midnight"]:not(.e-ink) .page .w.card[data-widget-surface="glass"].w-media:not(.orbit-lit) {
+  background:radial-gradient(ellipse at 5% 0%,rgba(167,201,246,calc(.13 * var(--tile-fill,1))),transparent 60%),
+    linear-gradient(150deg,rgba(38,48,65,calc(.91 * var(--tile-fill,1))),rgba(16,24,38,calc(.96 * var(--tile-fill,1))));
+}
+body[data-theme="orbit-midnight"]:not(.e-ink) .page .w.card[data-widget-surface="glass"].w-forecast:not(.orbit-lit) {
+  background:radial-gradient(ellipse at 92% 0%,rgba(108,164,220,calc(.19 * var(--tile-fill,1))),transparent 73%),
+    linear-gradient(150deg,rgba(45,70,102,calc(.86 * var(--tile-fill,1))),rgba(20,34,55,calc(.94 * var(--tile-fill,1))));
+}
+body[data-theme="orbit-midnight"]:not(.e-ink) .page .w.card[data-widget-surface="glass"].w-bambu:not(.orbit-lit) {
+  background:radial-gradient(ellipse at 90% 0%,rgba(127,187,175,calc(.12 * var(--tile-fill,1))),transparent 68%),
+    linear-gradient(150deg,rgba(37,57,69,calc(.88 * var(--tile-fill,1))),rgba(19,29,47,calc(.94 * var(--tile-fill,1))));
+}
+body[data-theme="orbit-midnight"]:not(.e-ink) .page .w.card[data-widget-surface="glass"].w-clock .analog .face { fill:#e1e8ee;stroke:#9fadc0;stroke-width:1.2; }
+body[data-theme="orbit-midnight"]:not(.e-ink) .page .w.card[data-widget-surface="glass"].w-clock .analog .hub { fill:#a9523d; }
+body[data-theme="orbit-midnight"]:not(.e-ink) .page .w.card[data-widget-surface="glass"].w-clock .clock { font-variant-numeric:tabular-nums;letter-spacing:-.045em; }
+body[data-theme="orbit-midnight"]:not(.e-ink) .page .w.card[data-widget-surface="glass"].w-media .ic.play { background:linear-gradient(155deg,#e2efff,#a7c9f6);color:#101826; }
+body[data-theme="orbit-midnight"]:not(.e-ink) .page .w.card[data-widget-surface="glass"].w-media .m-title { letter-spacing:-.025em;font-weight:650; }
+body[data-theme="orbit-midnight"]:not(.e-ink) .page .w.card[data-widget-surface="glass"].w-stat :is(.t-val b,.g-val) { font-variant-numeric:tabular-nums;letter-spacing:-.025em; }
+body[data-theme="orbit-midnight"]:not(.e-ink) #overview .ov-tile { border-color:rgba(166,201,245,.27); }
+body[data-theme="orbit-midnight"]:not(.e-ink) #overview .ov-tile.on { border-color:rgba(166,201,245,.75); }
+body[data-theme="orbit-midnight"]:not(.e-ink) #overview .orbit-link-control .ol-symbol { background:linear-gradient(150deg,rgba(167,201,246,.18),rgba(167,201,246,.06)); color:var(--orbit-tint); }
+body[data-theme="orbit-midnight"]:not(.e-ink) #overview .orbit-link-control[data-state="pending"] .ol-symbol { color:#ffd17a; }
+body[data-theme="orbit-midnight"]:not(.e-ink) #overview .orbit-link-control[data-state="active"] .ol-symbol { color:#83e1ab; }
+body[data-theme="orbit-midnight"]:not(.e-ink) .toast:not(.ok,.warn,.err) { border-color:rgba(166,201,245,.35); }

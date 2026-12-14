@@ -112,3 +112,16 @@ test('Orbit notifications stay within compact screens, keep semantic actions and
   expect(svg).not.toMatch(/<rect\b|<image\b/);
   expect(svg).toContain('M125 211 V131');
  });
+
+test('Midnight Finish uses optical device art and vector navigation without moving the editor',async({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  await page.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});
+  await page.goto('/settings/#pages');
+  await expect(page.locator('#pages > .orbit-device-art')).toBeVisible();
+  await expect(page.locator('#nav a .orbit-index-symbol').first()).toBeVisible();
+  await expect(page.locator('#nav a.on')).toHaveCount(1);
+  await expect(page.locator('#pages')).toHaveCSS('animation-name','none');
+  await page.setViewportSize({width:390,height:844});
+  await expect(page.locator('#pages > .orbit-device-art')).toBeHidden();
+  await expect(page.locator('#idxFilter')).toBeVisible();
+});

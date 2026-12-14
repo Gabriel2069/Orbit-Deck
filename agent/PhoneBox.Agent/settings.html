@@ -800,6 +800,42 @@ section > h2 { font-weight:650; letter-spacing:-.035em; }
 }
 @media(max-width:800px) { .card { border-radius:18px; } }
 
+
+/* Midnight Finish · visual composition only. Preserve native form/editor geometry. */
+#nav [data-area="layout"],#general > .card[data-area="layout"] { --om-module-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%204h18v16H3zM3%209h18M9%209v11%22%2F%3E%3C%2Fsvg%3E"); }
+#nav [data-area="data"],#general > .card[data-area="data"] { --om-module-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2019V5m0%2014h16M7%2015l4-5%204%203%205-7%22%2F%3E%3C%2Fsvg%3E"); }
+#nav [data-area="connections"],#general > .card[data-area="connections"] { --om-module-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M10%2013a4%204%200%200%200%206%200l4-4a4%204%200%200%200-6-6l-2%202m2%206a4%204%200%200%200-6%200l-4%204a4%204%200%200%200%206%206l2-2%22%2F%3E%3C%2Fsvg%3E"); }
+#nav [data-area="device"],#general > .card[data-area="device"] { --om-module-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%203h14v18H5zM10%2018h4%22%2F%3E%3C%2Fsvg%3E"); }
+#nav [data-area="ai"],#general > .card[data-area="ai"] { --om-module-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%202l2.6%207.4L22%2012l-7.4%202.6L12%2022l-2.6-7.4L2%2012l7.4-2.6z%22%2F%3E%3C%2Fsvg%3E"); }
+#nav [data-area="system"],#general > .card[data-area="system"] { --om-module-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%206h16M4%2012h16M4%2018h16M8%204v4m8%202v4m-6%202v4%22%2F%3E%3C%2Fsvg%3E"); }
+#nav [data-area="more"],#general > .card[data-area="more"] { --om-module-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%2012h14M5%206h14M5%2018h14%22%2F%3E%3C%2Fsvg%3E"); }
+#nav .orbit-index-symbol { flex:none; width:23px;height:23px;display:grid;place-items:center;border-radius:7px;background:color-mix(in srgb,var(--accent) 9%,var(--panel)); color:var(--accent); box-shadow:inset 0 1px var(--orbit-highlight); }
+#nav .orbit-index-symbol::before { content:"";width:14px;height:14px;background:currentColor;-webkit-mask:var(--om-module-symbol) center/contain no-repeat;mask:var(--om-module-symbol) center/contain no-repeat; }
+#nav a.on .orbit-index-symbol { background:color-mix(in srgb,var(--accent) 21%,var(--panel)); }
+#nav a { align-items:center; }
+#nav a .nm { min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+#nav .idx-rest a { gap:8px; }
+#general > .card > h3 { display:flex;align-items:center;gap:10px; min-width:0; }
+#general > .card > h3::before { content:"";flex:none;width:20px;height:20px;background:var(--accent);-webkit-mask:var(--om-module-symbol) center/contain no-repeat;mask:var(--om-module-symbol) center/contain no-repeat; }
+body.solo #general > .card:not(.solo-off) { background-image:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,var(--accent) 9%,transparent),transparent 56%),var(--orbit-surface); }
+body.solo #general > .card > h3 { font-size:22px;letter-spacing:-.025em;line-height:1.25;padding-bottom:14px;border-bottom:1px solid var(--orbit-edge); }
+#crumb { font-size:12px;letter-spacing:.025em; }
+#stage { background-image:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 65%),var(--orbit-chrome); }
+#stage .phone { background:linear-gradient(145deg,#1d2a3e 0%,#080d16 34%,#101826 72%,#273a53);border-color:#657b99;box-shadow:inset 0 1px rgba(234,245,255,.22),0 10px 22px -10px rgba(0,0,0,.5); }
+.orbit-device-art { display:none;pointer-events:none; }
+@media(min-width:1250px) {
+  #pages { position:relative; }
+  #pages > .orbit-device-art { display:block;position:absolute;right:0;top:0;width:166px;height:82px; }
+  #pages > h2,#pages > .lead { max-width:calc(100% - 180px); }
+  #pages > h2 { padding-top:8px; }
+}
+#nav a:focus-visible { outline-offset:-2px; }
+section.on { animation:none; } /* route() uses the single canonical finite transition. */
+@media(max-width:600px) {
+  body.solo #general > .card > h3 { font-size:19px; }
+  #nav .orbit-index-symbol { width:20px;height:20px; }
+}
+
 </style>
 </head>
 <body>
@@ -839,6 +875,29 @@ section > h2 { font-weight:650; letter-spacing:-.035em; }
   <main>
     <p id="crumb" hidden></p>
     <section id="pages" class="on">
+      <svg class="orbit-device-art" aria-hidden="true" focusable="false" viewBox="0 0 190 94" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="om-deck-metal" x2="1" y2="1"><stop stop-color="#eaf4ff"/><stop offset=".28" stop-color="#7993b6"/><stop offset=".56" stop-color="#34465f"/><stop offset=".83" stop-color="#9fbce0"/><stop offset="1" stop-color="#435672"/></linearGradient>
+    <linearGradient id="om-deck-glass" x2=".75" y2="1"><stop stop-color="#415a7c"/><stop offset=".48" stop-color="#23354d"/><stop offset="1" stop-color="#101826"/></linearGradient>
+    <radialGradient id="om-deck-halo"><stop stop-color="#a7c9f6" stop-opacity=".25"/><stop offset="1" stop-color="#a7c9f6" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="95" cy="47" rx="94" ry="45" fill="url(#om-deck-halo)"/>
+  <ellipse cx="95" cy="47" rx="83" ry="27" transform="rotate(-17 95 47)" fill="none" stroke="#a7c9f6" stroke-opacity=".25"/>
+  <ellipse cx="95" cy="80" rx="65" ry="5" fill="#050b15" fill-opacity=".25"/>
+  <g transform="translate(26 15)">
+    <rect width="138" height="62" rx="12" fill="url(#om-deck-metal)" stroke="#d8e8fc" stroke-opacity=".7"/>
+    <rect x="3" y="3" width="132" height="56" rx="9" fill="#101826" stroke="#a7c9f6" stroke-opacity=".35"/>
+    <rect x="7" y="6" width="124" height="50" rx="6" fill="url(#om-deck-glass)"/>
+    <path d="M15 11H48M11 15V25" stroke="#ecf5ff" stroke-opacity=".48" stroke-linecap="round"/>
+    <g fill="#a7c9f6" fill-opacity=".09" stroke="#a7c9f6" stroke-opacity=".28">
+      <rect x="12" y="13" width="43" height="35" rx="6"/><rect x="59" y="13" width="31" height="16" rx="4"/><rect x="94" y="13" width="31" height="16" rx="4"/><rect x="59" y="33" width="66" height="15" rx="4"/>
+    </g>
+    <g fill="none" stroke="#a7c9f6" stroke-linecap="round" stroke-width="1.3">
+      <circle cx="33.5" cy="29.5" r="10"/><path d="M33.5 23V29.5L38 32M65 22h4l3-4 5 7 4-4h4M102 21h15M65 40h18m4 0h30"/>
+    </g>
+    <circle cx="2" cy="31" r="1.1" fill="#172131"/>
+  </g>
+</svg>
       <h2 data-i18n="s.nav.pages">Pages</h2>
       <p class="lead" data-i18n="s.pages.lead">Each page is a 12 × 6 grid of widgets. Pick a page on the left, arrange its widgets on the phone below and set their options.
         Drag pages to reorder them; the first one is the home page the panel returns to when idle. On the phone, swipe, use the volume keys,
@@ -7988,7 +8047,7 @@ function currentRoute() {
 }
 
 function indexRow(href, slug, title) {
-  const a = h('a', { href }, h('span', { class: 'nm' }, title), h('span', { class: 'st' }));
+  const a = h('a', { href }, h('span', { class: 'orbit-index-symbol', 'aria-hidden': 'true' }), h('span', { class: 'nm' }, title), h('span', { class: 'st' }));
   if (slug) a.dataset.slug = slug; else a.dataset.section = href.slice(1);
   return a;
 }
