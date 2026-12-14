@@ -448,7 +448,7 @@ jobs:
           set -euo pipefail
           [[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || exit 2
           dotnet publish agent/PhoneBox.Agent -c Release -f net10.0 -r osx-arm64 --self-contained true -p:PublishSingleFile=true -p:Version="$VERSION" -o out --nologo
-          tools/make-macos-dmg.sh app out "$VERSION" "$RUNNER_TEMP/PhoneBox.app"
+          bash tools/make-macos-dmg.sh app out "$VERSION" "$RUNNER_TEMP/PhoneBox.app"
       - name: Sign standalone agent
         uses: ./.github/actions/sign-macos-agent
         with:
@@ -468,8 +468,8 @@ jobs:
           set -euo pipefail
           mkdir -p dist
           dmg="dist/PhoneBox-$VERSION-osx-arm64.dmg"
-          tools/make-macos-dmg.sh dmg "$RUNNER_TEMP/PhoneBox.app" "$VERSION" "$dmg"
-          tools/check-macos-dmg.sh "$dmg" out/PhoneBoxAgent "$VERSION"
+          bash tools/make-macos-dmg.sh dmg "$RUNNER_TEMP/PhoneBox.app" "$VERSION" "$dmg"
+          bash tools/check-macos-dmg.sh "$dmg" out/PhoneBoxAgent "$VERSION"
           (cd dist && shasum -a 256 "PhoneBox-$VERSION-osx-arm64.dmg" > mac.sha256)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
