@@ -150,6 +150,8 @@ internal static class MacMenuBar
                     Str(entry.Title), entry.Click is null ? IntPtr.Zero : Sel("menuClicked:"), Str(entry.Key));
                 Send(items[i], Sel("setTag:"), (IntPtr)i);
                 if (entry.Click is not null) Send(items[i], Sel("setTarget:"), handler);
+                else Send(items[i], Sel("setEnabled:"), IntPtr.Zero);
+                SetMenuSymbol(items[i], entry.Title);
             }
             Send(menu, Sel("addItem:"), items[i]);
         }
@@ -172,6 +174,7 @@ internal static class MacMenuBar
                 Send(image, Sel("setTemplate:"), (IntPtr)1); // follows the menu bar's light/dark tint
                 Send(button, Sel("setImage:"), image);
                 Send(button, Sel("setAccessibilityLabel:"), Str("Orbit Deck"));
+                Send(button, Sel("setToolTip:"), Str("Orbit Deck"));
             }
             else Send(button, Sel("setTitle:"), Str("Orbit Deck"));
             Send(item, Sel("setMenu:"), menu);
@@ -201,6 +204,37 @@ internal static class MacMenuBar
             // also when something above threw: an icon with no event loop behind it would just sit in the menu bar, dead
             Send(bar, Sel("removeStatusItem:"), item);
         }
+    }
+
+    // Native AppKit menu, like Orbit Click. Symbols are templates so system appearance,
+    // accessibility, selection, and menu tracking remain native. Missing symbols simply fall back to text.
+    private static void SetMenuSymbol(IntPtr item, string title)
+    {
+        string? symbol = title switch
+        {
+            "Waiting for a phone…" => "iphone",
+            "Open Settings" => "gearshape",
+            "Orbit Deck · Desk" => "desktopcomputer",
+            "Orbit Deck · Eco" => "leaf",
+            "Orbit Link · Off" => "link",
+            "Confirm left" => "arrow.left",
+            "Confirm right" => "arrow.right",
+            "Turn Orbit Link Off" => "link.badge.minus",
+            "Orbit Deck · Gaming (Quit)" => "gamecontroller",
+            "Install update" => "arrow.down.circle",
+            "Check for Updates" => "arrow.triangle.2.circlepath",
+            "Restart Agent" => "arrow.clockwise",
+            "Show Log" => "doc.text",
+            "Open Config Folder" => "folder",
+            "Start at Login" => "person.crop.circle",
+            "Quit Orbit Deck" => "power",
+            _ => null
+        };
+        if (symbol is null) return;
+        var image = Send(Cls("NSImage"), Sel("imageWithSystemSymbolName:accessibilityDescription:"), Str(symbol), Str(title));
+        if (image == IntPtr.Zero) return;
+        Send(image, Sel("setTemplate:"), (IntPtr)1);
+        Send(item, Sel("setImage:"), image);
     }
 
     /// <summary>Ends menu tracking on the main thread (the menu may be open); any thread may call it. A no-op with no menu open.</summary>

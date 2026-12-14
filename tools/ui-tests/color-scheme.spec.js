@@ -2,8 +2,8 @@ const { test, expect } = require('@playwright/test');
 
 const bg = (page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 // Orbit Preferences palette: system/explicit scheme behavior is still checked.
-const LIGHT = 'rgb(243, 245, 248)';
-const DARK = 'rgb(16, 22, 32)';
+const LIGHT = 'rgb(240, 245, 250)';
+const DARK = 'rgb(12, 16, 27)';
 
 async function open(page, scheme, saved) {
   await page.emulateMedia({ colorScheme: scheme });

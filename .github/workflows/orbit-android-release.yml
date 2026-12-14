@@ -84,10 +84,10 @@ jobs:
           print('Signed release dispatched for',current)
           PY
   checks:
-    if: (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck 0.11.8 recover cancelled Mac release directly')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && (inputs.approved_run || (github.event_name == 'push' && '49153738179' || '')) == ''
+    if: (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck 0.11.9 canonical Midnight visual finish')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && (inputs.approved_run || (github.event_name == 'push' && '49156280283' || '')) == ''
     uses: ./.github/workflows/build.yml
   reuse:
-    if: (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck 0.11.8 recover cancelled Mac release directly')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && (inputs.approved_run || (github.event_name == 'push' && '49153738179' || '')) != ''
+    if: (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck 0.11.9 canonical Midnight visual finish')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && (inputs.approved_run || (github.event_name == 'push' && '49156280283' || '')) != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -96,9 +96,9 @@ jobs:
       - name: Require successful CI and identical tested source
         env:
           GH_TOKEN: ${{ github.token }}
-          APPROVED_RUN: ${{ (inputs.approved_run || (github.event_name == 'push' && '49153738179' || '')) }}
-          RELEASE_VERSION: ${{ (inputs.version || (github.event_name == 'push' && '0.11.8' || '')) }}
-          RELEASE_CODE: ${{ (inputs.version_code || (github.event_name == 'push' && '83' || '')) }}
+          APPROVED_RUN: ${{ (inputs.approved_run || (github.event_name == 'push' && '49156280283' || '')) }}
+          RELEASE_VERSION: ${{ (inputs.version || (github.event_name == 'push' && '0.11.9' || '')) }}
+          RELEASE_CODE: ${{ (inputs.version_code || (github.event_name == 'push' && '84' || '')) }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -115,7 +115,7 @@ jobs:
               raise SystemExit('Invalid tested revision')
           if run.get('head_repository', {}).get('full_name') != repo:
               raise SystemExit('CI must originate in this repository')
-          expected_path = '.github/workflows/orbit-android-release.yml' if run_id in ('49150089334','49153443126','49153738179') else '.github/workflows/build.yml'
+          expected_path = '.github/workflows/orbit-android-release.yml' if run_id in ('49150089334','49153443126','49153738179','49156280283') else '.github/workflows/build.yml'
           if run['status'] != 'completed' or run['path'] != expected_path:
               raise SystemExit('A completed build.yml run is required')
           if run['event'] not in ('pull_request','push','workflow_dispatch'):
@@ -125,7 +125,16 @@ jobs:
           passed = {j['name'] for j in jobs['jobs'] if j['status'] == 'completed' and j['conclusion'] == 'success'}
           subprocess.run(['git','merge-base','--is-ancestor',tested,os.environ['GITHUB_SHA']],check=True)
           # One-shot 0.11.4 repair: exact previous run, only UI failed, and only fader CSS, geometry measurement and release documentation may differ.
-          if run_id == '49153738179':
+          if run_id == '49156280283':
+              if tested != 'b77084e0b4abc2a52302419e845b4b4da0e457ae' or run['head_branch'] != 'main' or run['event'] != 'push' or run['conclusion'] != 'success':
+                  raise SystemExit('Unexpected published 0.11.8 baseline')
+              if (os.environ['RELEASE_VERSION'],os.environ['RELEASE_CODE']) != ('0.11.9','84') or not {'reuse','build','mac','publish'} <= passed:
+                  raise SystemExit('Missing prior signed release proof')
+              changed=set(subprocess.check_output(['git','diff','--name-only',tested,os.environ['GITHUB_SHA']],text=True).splitlines())
+              allowed=set(["agent/PhoneBox.Agent/settings.html","android/app/src/main/assets/www/orbit.css","agent/PhoneBox.Agent/Unix/MacMenuBar.cs","tools/ui-tests/theme-orbit-midnight.spec.js","tools/ui-tests/color-scheme.spec.js",".github/workflows/orbit-android-release.yml",".github/workflows/build.yml","extras/ORBIT-MIDNIGHT-1.0.md"])
+              if changed != allowed: raise SystemExit('Unexpected Midnight presentation changes: '+str(changed^allowed))
+              print('Reusing published native and transfer proof; focused browser gate, fresh signed packages and Mac smoke test required.')
+          elif run_id == '49153738179':
               if tested != 'e22f22b7e08e962a68dcdb94e33bbd11d0826bae' or run['head_branch'] != 'main' or run['event'] != 'push' or run['conclusion'] not in ('success','failure'):
                   raise SystemExit('Unexpected Orbit Link baseline')
               if (os.environ['RELEASE_VERSION'],os.environ['RELEASE_CODE']) != ('0.11.8','83') or not {'reuse','build'} <= passed:
@@ -233,11 +242,11 @@ jobs:
               print('Reusing approved CI', run_id, tested, '; all application source is identical')
           PY
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
-        if: (inputs.approved_run || (github.event_name == 'push' && '49153738179' || '')) == '49057708636' || (inputs.approved_run || (github.event_name == 'push' && '49153738179' || '')) == '49070485623' || (inputs.approved_run || (github.event_name == 'push' && '49153738179' || '')) == '49153443126' || (inputs.approved_run || (github.event_name == 'push' && '49153738179' || '')) == '49153738179'
+        if: (inputs.approved_run || (github.event_name == 'push' && '49156280283' || '')) == '49057708636' || (inputs.approved_run || (github.event_name == 'push' && '49156280283' || '')) == '49070485623' || (inputs.approved_run || (github.event_name == 'push' && '49156280283' || '')) == '49153443126' || (inputs.approved_run || (github.event_name == 'push' && '49156280283' || '')) == '49153738179' || (inputs.approved_run || (github.event_name == 'push' && '49156280283' || '')) == '49156280283'
         with:
           node-version: 22
       - name: Install Playwright for targeted verification
-        if: (inputs.approved_run || (github.event_name == 'push' && '49153738179' || '')) == '49057708636' || (inputs.approved_run || (github.event_name == 'push' && '49153738179' || '')) == '49070485623' || (inputs.approved_run || (github.event_name == 'push' && '49153738179' || '')) == '49153443126' || (inputs.approved_run || (github.event_name == 'push' && '49153738179' || '')) == '49153738179'
+        if: (inputs.approved_run || (github.event_name == 'push' && '49156280283' || '')) == '49057708636' || (inputs.approved_run || (github.event_name == 'push' && '49156280283' || '')) == '49070485623' || (inputs.approved_run || (github.event_name == 'push' && '49156280283' || '')) == '49153443126' || (inputs.approved_run || (github.event_name == 'push' && '49156280283' || '')) == '49153738179' || (inputs.approved_run || (github.event_name == 'push' && '49156280283' || '')) == '49156280283'
         working-directory: tools/ui-tests
         run: |
           npm ci
@@ -248,34 +257,41 @@ jobs:
             node -e 'const {chromium}=require("@playwright/test"); (async()=>{const b=await chromium.launch({headless:true}); await b.close()})().catch(e=>{console.error(e);process.exit(1)})'
           fi
       - name: Revalidate big microphone fader and Orbit theme
-        if: (inputs.approved_run || (github.event_name == 'push' && '49153738179' || '')) == '49057708636'
+        if: (inputs.approved_run || (github.event_name == 'push' && '49156280283' || '')) == '49057708636'
         working-directory: tools/ui-tests
         env:
           CI: '1'
         run: |
           npx playwright test controls.spec.js controls-side.spec.js appearance.spec.js theme-orbit-midnight.spec.js --retries=0 --workers=2
       - name: Revalidate Orbit appearance and settings
-        if: (inputs.approved_run || (github.event_name == 'push' && '49153738179' || '')) == '49070485623'
+        if: (inputs.approved_run || (github.event_name == 'push' && '49156280283' || '')) == '49070485623'
         working-directory: tools/ui-tests
         env:
           CI: '1'
         run: |
           npx playwright test settings-save.spec.js update-changelog.spec.js theme-orbit-midnight.spec.js --grep 'a section introduction is measured again after the language changes|the dialog fits a phone screen and scrolls|Orbit favicon contains only the approved mark and follows color scheme' --workers=2 --retries=0
       - name: Verify Orbit Link integration
-        if: (inputs.approved_run || (github.event_name == 'push' && '49153738179' || '')) == '49153443126'
+        if: (inputs.approved_run || (github.event_name == 'push' && '49156280283' || '')) == '49153443126'
         working-directory: tools/ui-tests
         env:
           CI: '1'
         run: npx playwright test orbit-link.spec.js --workers=2 --retries=0
       - name: Verify changed music presentation only
-        if: (inputs.approved_run || (github.event_name == 'push' && '49153738179' || '')) == '49153738179'
+        if: (inputs.approved_run || (github.event_name == 'push' && '49156280283' || '')) == '49153738179'
         working-directory: tools/ui-tests
         env:
           CI: '1'
         run: npx playwright test media-artwork-fit.spec.js phone-queue.spec.js --grep 'Now playing saves Artwork fit|the queue is listed with the playing track marked' --workers=2 --retries=0
+      - name: Verify Midnight geometry, accessibility and settings appearance
+        if: (inputs.approved_run || (github.event_name == 'push' && '49156280283' || '')) == '49156280283'
+        working-directory: tools/ui-tests
+        env:
+          CI: '1'
+        run: npx playwright test theme-orbit-midnight.spec.js color-scheme.spec.js --workers=2 --retries=0
+
   build:
     needs: [checks, reuse]
-    if: ${{ always() && !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck 0.11.8 recover cancelled Mac release directly')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && ((needs.checks.result == 'success' && needs.reuse.result == 'skipped') || (needs.checks.result == 'skipped' && needs.reuse.result == 'success')) }}
+    if: ${{ always() && !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck 0.11.9 canonical Midnight visual finish')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && ((needs.checks.result == 'success' && needs.reuse.result == 'skipped') || (needs.checks.result == 'skipped' && needs.reuse.result == 'success')) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -286,8 +302,8 @@ jobs:
           cache: gradle
       - name: Validate version and set build metadata
         env:
-          VERSION: ${{ (inputs.version || (github.event_name == 'push' && '0.11.8' || '')) }}
-          VERSION_CODE: ${{ (inputs.version_code || (github.event_name == 'push' && '83' || '')) }}
+          VERSION: ${{ (inputs.version || (github.event_name == 'push' && '0.11.9' || '')) }}
+          VERSION_CODE: ${{ (inputs.version_code || (github.event_name == 'push' && '84' || '')) }}
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 - <<'PY'
@@ -314,7 +330,7 @@ jobs:
           p.write_text(s)
           PY
       - name: Test Android
-        if: (inputs.approved_run || (github.event_name == 'push' && '49153738179' || '')) != '49070485623' && (inputs.approved_run || (github.event_name == 'push' && '49153738179' || '')) != '49150089334' && (inputs.approved_run || (github.event_name == 'push' && '49153738179' || '')) != '49153738179'
+        if: (inputs.approved_run || (github.event_name == 'push' && '49156280283' || '')) != '49070485623' && (inputs.approved_run || (github.event_name == 'push' && '49156280283' || '')) != '49150089334' && (inputs.approved_run || (github.event_name == 'push' && '49156280283' || '')) != '49153738179' && (inputs.approved_run || (github.event_name == 'push' && '49156280283' || '')) != '49156280283'
         working-directory: android
         env:
           # Robolectric resolves its runtime SDKs separately from Gradle's Maven cache.
@@ -340,7 +356,7 @@ jobs:
           PHONEBOX_STORE_PASSWORD: ${{ secrets.PHONEBOX_STORE_PASSWORD }}
           PHONEBOX_KEY_ALIAS: ${{ secrets.PHONEBOX_KEY_ALIAS }}
           PHONEBOX_KEY_PASSWORD: ${{ secrets.PHONEBOX_KEY_PASSWORD }}
-          VERSION: ${{ (inputs.version || (github.event_name == 'push' && '0.11.8' || '')) }}
+          VERSION: ${{ (inputs.version || (github.event_name == 'push' && '0.11.9' || '')) }}
         run: |
           set -euo pipefail
           for name in KEYSTORE PHONEBOX_STORE_PASSWORD PHONEBOX_KEY_ALIAS PHONEBOX_KEY_PASSWORD; do
@@ -366,7 +382,7 @@ jobs:
           if-no-files-found: error
   mac:
     needs: [checks, reuse]
-    if: ${{ always() && !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck 0.11.8 recover cancelled Mac release directly')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && ((needs.checks.result == 'success' && needs.reuse.result == 'skipped') || (needs.checks.result == 'skipped' && needs.reuse.result == 'success')) }}
+    if: ${{ always() && !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck 0.11.9 canonical Midnight visual finish')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && ((needs.checks.result == 'success' && needs.reuse.result == 'skipped') || (needs.checks.result == 'skipped' && needs.reuse.result == 'success')) }}
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -374,11 +390,11 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - name: Verify Orbit Link native edge logic
-        if: (inputs.approved_run || (github.event_name == 'push' && '49153738179' || '')) == '49153443126' || (inputs.approved_run || (github.event_name == 'push' && '49153738179' || '')) == '49153738179'
+        if: (inputs.approved_run || (github.event_name == 'push' && '49156280283' || '')) == '49153443126' || (inputs.approved_run || (github.event_name == 'push' && '49156280283' || '')) == '49153738179'
         run: dotnet test agent/PhoneBox.Agent.Tests/PhoneBox.Agent.Tests.csproj -c Release --filter FullyQualifiedName~OrbitLinkTests --nologo
       - name: Publish Mac agent and assemble app
         env:
-          VERSION: ${{ (inputs.version || (github.event_name == 'push' && '0.11.8' || '')) }}
+          VERSION: ${{ (inputs.version || (github.event_name == 'push' && '0.11.9' || '')) }}
         run: |
           set -euo pipefail
           [[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || exit 2
@@ -398,7 +414,7 @@ jobs:
           p12-password: ${{ secrets.MACOS_SIGNING_P12_PASSWORD }}
       - name: Build, mount and smoke test disk image
         env:
-          VERSION: ${{ (inputs.version || (github.event_name == 'push' && '0.11.8' || '')) }}
+          VERSION: ${{ (inputs.version || (github.event_name == 'push' && '0.11.9' || '')) }}
         run: |
           set -euo pipefail
           mkdir -p dist
@@ -429,8 +445,8 @@ jobs:
       - name: Verify and publish both signed packages
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ (inputs.version || (github.event_name == 'push' && '0.11.8' || '')) }}
-          VERSION_CODE: ${{ (inputs.version_code || (github.event_name == 'push' && '83' || '')) }}
+          VERSION: ${{ (inputs.version || (github.event_name == 'push' && '0.11.9' || '')) }}
+          VERSION_CODE: ${{ (inputs.version_code || (github.event_name == 'push' && '84' || '')) }}
         run: |
           set -euo pipefail
           cd dist
@@ -439,4 +455,4 @@ jobs:
           gh release create "v$VERSION" "PhoneBox-$VERSION.apk" "PhoneBox-$VERSION-osx-arm64.dmg" "SHA256SUMS-$VERSION.txt" \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
             --title "Orbit Deck $VERSION (Android $VERSION_CODE)" \
-            --notes 'Orbit Deck: vector music symbols, no pictographs in Orbit Midnight media labels, and unchanged experimental Orbit Link. Native adaptive icon retained. Both packages use permanent personal signing identities; no Apple Developer ID or notarization.'
+            --notes 'Orbit Deck: canonical Orbit Midnight 1.0 optical settings, Galaxy panel and native menu symbols. Preserves grid, saved settings, adaptive icon and experimental Orbit Link. Both packages use permanent personal signing identities; no Apple Developer ID or notarization.'

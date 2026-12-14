@@ -515,3 +515,39 @@ body[data-theme="orbit-midnight"]:not(.e-ink).no-shadows :is(#navCard,#navChip,.
 #overview .orbit-link-control:active { transform:none; opacity:.8; }
 #orbitLinkIndicator { max-width:calc(100vw - 36px); box-sizing:border-box; }
 #orbitLinkIndicator span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+/* Orbit Midnight 1.0 · Click 1.5.2 optical grammar, Galaxy A10s budget.
+   Static gradients; no added blur, layers, event listeners, timers, or grid changes.
+   User wallpaper, fill, flat cards, shadows, e-ink, and motion overrides stay authoritative. */
+body[data-theme="orbit-midnight"]:not(.e-ink) {
+  --orbit-tint:#a7c9f6; --orbit-lens:cubic-bezier(.22,.72,.24,1);
+  --orbit-surface:linear-gradient(145deg,#23354d,#172131 78%);
+  --orbit-quick:100ms; --orbit-normal:170ms; --orbit-slow:220ms;
+}
+body[data-theme="orbit-midnight"]:not(.e-ink):not(.has-wallpaper) .page:is(.orbit-page,:where(body[data-theme="orbit-midnight"]) .page,:where(body[data-theme="orbit-midnight"]) .ov-tile):not(.orbit-rest,.orbit-clock-only)::before {
+  background:radial-gradient(ellipse at 90% 0%,rgba(167,201,246,.18),transparent 58%),
+    radial-gradient(ellipse at 0% 100%,rgba(56,69,130,.24),transparent 55%),linear-gradient(145deg,#0c101b,#101826);
+}
+body[data-theme="orbit-midnight"]:not(.e-ink) .page .w.card:is([data-widget-surface="glass"],:not([data-widget-surface])):not(.w-shortcuts,.w-processes,.w-quotas,.w-note,.w-image,.w-discord-bar,.bare-html) {
+  background:radial-gradient(ellipse at 0% 0%,rgba(var(--orbit-glass-color),calc(.21 * var(--tile-fill,1))),transparent 72%),
+    linear-gradient(145deg,rgba(35,53,77,calc(.88 * var(--tile-fill,1))),rgba(23,33,49,calc(.95 * var(--tile-fill,1))) 78%);
+  border-color:rgba(166,201,245,calc(.15 + .12 * var(--orbit-strength,.7)));
+  box-shadow:inset 0 1px rgba(255,255,255,.12),0 3px 9px -6px rgba(0,0,0,.45);
+}
+body[data-theme="orbit-midnight"]:not(.e-ink) .page .w.card:is([data-widget-surface="glass"],:not([data-widget-surface])):not(.w-shortcuts,.w-processes,.w-quotas,.w-note,.w-image,.w-discord-bar,.bare-html)::before { background:radial-gradient(ellipse 85% 105% at var(--orbit-light-x,50%) var(--orbit-light-y,20%),rgba(255,255,255,calc(.09 * var(--orbit-strength,.7))),rgba(var(--orbit-glass-color),calc(.035 * var(--orbit-strength,.7))) 38%,transparent 75%);transition-duration:160ms; }
+body[data-theme="orbit-midnight"]:not(.e-ink) .page .w.card:is([data-widget-surface="glass"],:not([data-widget-surface])):not(.w-shortcuts,.w-processes,.w-quotas,.w-note,.w-image,.w-discord-bar,.bare-html).orbit-lit::before { transition-duration:160ms; }
+body[data-theme="orbit-midnight"]:not(.e-ink) .page .w.card:is([data-widget-surface="glass"],:not([data-widget-surface])):not(.w-shortcuts,.w-processes,.w-quotas,.w-note,.w-image,.w-discord-bar,.bare-html).orbit-lit { border-color:rgba(166,201,245,calc(.27 + .19 * var(--orbit-strength,.7))); }
+body[data-theme="orbit-midnight"]:not(.e-ink) :is(#navCard,#navChip,.p-sheet,.session-panel,.ap-card) { background-image:var(--orbit-surface);border-color:rgba(166,201,245,.27); }
+body[data-theme="orbit-midnight"]:not(.e-ink) :is(#navCard .nv-btn.go,.ap-btn.allow) { background:#a7c9f6;color:#101826; }
+body[data-theme="orbit-midnight"]:not(.e-ink) :is(.ic,.key,.deck-button,.chip-btn,.ps-btn):active { transform:scale(.985);opacity:.86;transition-duration:100ms; }
+body[data-theme="orbit-midnight"]:not(.e-ink) #overview .orbit-link-control[aria-checked="true"] .ol-switch { background:#a7c9f6; }
+body[data-theme="orbit-midnight"]:not(.e-ink) #overview .orbit-link-control[data-state="active"] .ol-switch { background:#267d57; }
+@media(hover:hover) {
+  body[data-theme="orbit-midnight"]:not(.e-ink) :is(.ic,.deck-button,.chip-btn,.ps-btn,.orbit-link-control):not(:disabled):hover { border-color:rgba(166,201,245,.46); }
+}
+body[data-theme="orbit-midnight"]:not(.e-ink).orbit-motion-subtle { --orbit-quick:90ms;--orbit-normal:150ms;--orbit-slow:200ms; }
+@media(prefers-reduced-motion:reduce) {
+  body[data-theme="orbit-midnight"]:not(.e-ink) .page .w.card:is([data-widget-surface="glass"],:not([data-widget-surface])):not(.w-shortcuts,.w-processes,.w-quotas,.w-note,.w-image,.w-discord-bar,.bare-html)::before { transition:none!important;opacity:0!important; }
+  body[data-theme="orbit-midnight"]:not(.e-ink) :is(.ic,.key,.deck-button,.chip-btn,.ps-btn):active { transform:none; }
+}
+body[data-theme="orbit-midnight"]:not(.e-ink).orbit-motion-off :is(.ic,.key,.deck-button,.chip-btn,.ps-btn):active { transform:none; }
