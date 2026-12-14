@@ -20,7 +20,7 @@ public sealed class PhoneLinkTests : IDisposable
     {
         SeenAgo(500);
         Assert.Equal("Wi-Fi", ApprovalStore.LinkVia(usb: false));
-        Assert.Equal("Phone connected (Wi-Fi)", MacMenuBar.PhoneTitle(ApprovalStore.LinkVia(usb: false)));
+        Assert.Equal("Celular conectado (Wi-Fi)", MacMenuBar.PhoneTitle(ApprovalStore.LinkVia(usb: false)));
     }
 
     [Fact]
@@ -28,7 +28,7 @@ public sealed class PhoneLinkTests : IDisposable
     {
         SeenAgo(500);
         Assert.Equal("USB", ApprovalStore.LinkVia(usb: true));
-        Assert.Equal("Phone connected", MacMenuBar.PhoneTitle("USB"));
+        Assert.Equal("Celular conectado", MacMenuBar.PhoneTitle("USB"));
     }
 
     [Fact]
@@ -36,7 +36,7 @@ public sealed class PhoneLinkTests : IDisposable
     {
         SeenAgo(60_000);
         Assert.Null(ApprovalStore.LinkVia(usb: false));
-        Assert.Equal("Waiting for a phone…", MacMenuBar.PhoneTitle(null));
+        Assert.Equal("Aguardando celular…", MacMenuBar.PhoneTitle(null));
         Interlocked.Exchange(ref ApprovalStore.PhoneLastSeen, 0);
         Assert.Null(ApprovalStore.LinkVia(usb: false));
     }
