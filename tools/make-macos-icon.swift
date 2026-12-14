@@ -24,7 +24,7 @@ func render(pixels: Int) -> CGImage {
         ctx.drawLinearGradient(g, start: start, end: end, options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
     }
     // Leave the canvas transparent; only the approved symbol is drawn.
-    ctx.translateBy(x:172,y:201);ctx.scaleBy(x:2.65,y:2.65)
+    ctx.translateBy(x:122.88,y:122.88);ctx.scaleBy(x:3.04,y:3.04)
     let ring = CGMutablePath()
     ring.move(to:CGPoint(x:42,y:171))
     ring.addCurve(to:CGPoint(x:29,y:120),control1:CGPoint(x:32,y:155),control2:CGPoint(x:29,y:139))
@@ -33,10 +33,10 @@ func render(pixels: Int) -> CGImage {
     ring.addCurve(to:CGPoint(x:141,y:211),control1:CGPoint(x:227,y:180),control2:CGPoint(x:190,y:211))
     ring.addLine(to:CGPoint(x:64,y:211))
     let stem = CGMutablePath();stem.move(to:CGPoint(x:125,y:211));stem.addLine(to:CGPoint(x:125,y:131))
-    for (path,width) in [(ring,CGFloat(34)),(stem,CGFloat(30))] {
+    for (path,width) in [(ring,CGFloat(30.72)),(stem,CGFloat(30.72))] {
         ctx.saveGState();ctx.addPath(path);ctx.setLineWidth(width);ctx.setLineCap(.round);ctx.setLineJoin(.round)
         ctx.replacePathWithStrokedPath();ctx.clip()
-        ctx.setFillColor(hex(0x6688B8)); ctx.fill(CGRect(x:0,y:0,width:256,height:256))
+        linear([0xA8D1FF,0x3D63A6], [0,1], .zero, CGPoint(x:256,y:256))
         ctx.restoreGState()
     }
     return ctx.makeImage()!

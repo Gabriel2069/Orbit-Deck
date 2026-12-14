@@ -84,10 +84,10 @@ jobs:
           print('Signed release dispatched for',current)
           PY
   checks:
-    if: (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck 0.11.11 Brazilian Portuguese finish')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && (inputs.approved_run || (github.event_name == 'push' && '49184225277' || '')) == ''
+    if: (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck 0.11.12: approved Crivo 06 icons')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && (inputs.approved_run || '') == ''
     uses: ./.github/workflows/build.yml
   reuse:
-    if: (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck 0.11.11 Brazilian Portuguese finish')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && (inputs.approved_run || (github.event_name == 'push' && '49184225277' || '')) != ''
+    if: (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck 0.11.12: approved Crivo 06 icons')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && (inputs.approved_run || '') != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -96,9 +96,9 @@ jobs:
       - name: Require successful CI and identical tested source
         env:
           GH_TOKEN: ${{ github.token }}
-          APPROVED_RUN: ${{ (inputs.approved_run || (github.event_name == 'push' && '49184225277' || '')) }}
-          RELEASE_VERSION: ${{ (inputs.version || (github.event_name == 'push' && '0.11.11' || '')) }}
-          RELEASE_CODE: ${{ (inputs.version_code || (github.event_name == 'push' && '86' || '')) }}
+          APPROVED_RUN: ${{ (inputs.approved_run || '') }}
+          RELEASE_VERSION: ${{ (inputs.version || (github.event_name == 'push' && '0.11.12' || '')) }}
+          RELEASE_CODE: ${{ (inputs.version_code || (github.event_name == 'push' && '87' || '')) }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -260,11 +260,11 @@ jobs:
               print('Reusing approved CI', run_id, tested, '; all application source is identical')
           PY
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
-        if: (inputs.approved_run || (github.event_name == 'push' && '49184225277' || '')) == '49057708636' || (inputs.approved_run || (github.event_name == 'push' && '49184225277' || '')) == '49070485623' || (inputs.approved_run || (github.event_name == 'push' && '49184225277' || '')) == '49153443126' || (inputs.approved_run || (github.event_name == 'push' && '49184225277' || '')) == '49153738179' || (inputs.approved_run || (github.event_name == 'push' && '49184225277' || '')) == '49156280283' || (inputs.approved_run || (github.event_name == 'push' && '49184225277' || '')) == '49183348365' || (inputs.approved_run || (github.event_name == 'push' && '49184225277' || '')) == '49184225277'
+        if: (inputs.approved_run || '') == '49057708636' || (inputs.approved_run || '') == '49070485623' || (inputs.approved_run || '') == '49153443126' || (inputs.approved_run || '') == '49153738179' || (inputs.approved_run || '') == '49156280283' || (inputs.approved_run || '') == '49183348365' || (inputs.approved_run || '') == '49184225277'
         with:
           node-version: 22
       - name: Install Playwright for targeted verification
-        if: (inputs.approved_run || (github.event_name == 'push' && '49184225277' || '')) == '49057708636' || (inputs.approved_run || (github.event_name == 'push' && '49184225277' || '')) == '49070485623' || (inputs.approved_run || (github.event_name == 'push' && '49184225277' || '')) == '49153443126' || (inputs.approved_run || (github.event_name == 'push' && '49184225277' || '')) == '49153738179' || (inputs.approved_run || (github.event_name == 'push' && '49184225277' || '')) == '49156280283' || (inputs.approved_run || (github.event_name == 'push' && '49184225277' || '')) == '49183348365' || (inputs.approved_run || (github.event_name == 'push' && '49184225277' || '')) == '49184225277'
+        if: (inputs.approved_run || '') == '49057708636' || (inputs.approved_run || '') == '49070485623' || (inputs.approved_run || '') == '49153443126' || (inputs.approved_run || '') == '49153738179' || (inputs.approved_run || '') == '49156280283' || (inputs.approved_run || '') == '49183348365' || (inputs.approved_run || '') == '49184225277'
         working-directory: tools/ui-tests
         run: |
           npm ci
@@ -275,47 +275,47 @@ jobs:
             node -e 'const {chromium}=require("@playwright/test"); (async()=>{const b=await chromium.launch({headless:true}); await b.close()})().catch(e=>{console.error(e);process.exit(1)})'
           fi
       - name: Revalidate big microphone fader and Orbit theme
-        if: (inputs.approved_run || (github.event_name == 'push' && '49184225277' || '')) == '49057708636'
+        if: (inputs.approved_run || '') == '49057708636'
         working-directory: tools/ui-tests
         env:
           CI: '1'
         run: |
           npx playwright test controls.spec.js controls-side.spec.js appearance.spec.js theme-orbit-midnight.spec.js --retries=0 --workers=2
       - name: Revalidate Orbit appearance and settings
-        if: (inputs.approved_run || (github.event_name == 'push' && '49184225277' || '')) == '49070485623'
+        if: (inputs.approved_run || '') == '49070485623'
         working-directory: tools/ui-tests
         env:
           CI: '1'
         run: |
           npx playwright test settings-save.spec.js update-changelog.spec.js theme-orbit-midnight.spec.js --grep 'a section introduction is measured again after the language changes|the dialog fits a phone screen and scrolls|Orbit favicon contains only the approved mark and follows color scheme' --workers=2 --retries=0
       - name: Verify Orbit Link integration
-        if: (inputs.approved_run || (github.event_name == 'push' && '49184225277' || '')) == '49153443126'
+        if: (inputs.approved_run || '') == '49153443126'
         working-directory: tools/ui-tests
         env:
           CI: '1'
         run: npx playwright test orbit-link.spec.js --workers=2 --retries=0
       - name: Verify changed music presentation only
-        if: (inputs.approved_run || (github.event_name == 'push' && '49184225277' || '')) == '49153738179'
+        if: (inputs.approved_run || '') == '49153738179'
         working-directory: tools/ui-tests
         env:
           CI: '1'
         run: npx playwright test media-artwork-fit.spec.js phone-queue.spec.js --grep 'Now playing saves Artwork fit|the queue is listed with the playing track marked' --workers=2 --retries=0
       - name: Verify Midnight geometry, accessibility and settings appearance
-        if: (inputs.approved_run || (github.event_name == 'push' && '49184225277' || '')) == '49156280283'
+        if: (inputs.approved_run || '') == '49156280283'
         working-directory: tools/ui-tests
         env:
           CI: '1'
         run: npx playwright test theme-orbit-midnight.spec.js color-scheme.spec.js --workers=2 --retries=0
 
       - name: Verify final Midnight appearance and responsive layout
-        if: (inputs.approved_run || (github.event_name == 'push' && '49184225277' || '')) == '49183348365'
+        if: (inputs.approved_run || '') == '49183348365'
         working-directory: tools/ui-tests
         env:
           CI: '1'
         run: npx playwright test theme-orbit-midnight.spec.js --workers=2 --retries=0
 
       - name: Verify PT-BR settings literals
-        if: (inputs.approved_run || (github.event_name == 'push' && '49184225277' || '')) == '49184225277'
+        if: (inputs.approved_run || '') == '49184225277'
         working-directory: tools/ui-tests
         env:
           CI: '1'
@@ -323,7 +323,7 @@ jobs:
 
   build:
     needs: [checks, reuse]
-    if: ${{ always() && !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck 0.11.11 Brazilian Portuguese finish')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && ((needs.checks.result == 'success' && needs.reuse.result == 'skipped') || (needs.checks.result == 'skipped' && needs.reuse.result == 'success')) }}
+    if: ${{ always() && !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck 0.11.12: approved Crivo 06 icons')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && ((needs.checks.result == 'success' && needs.reuse.result == 'skipped') || (needs.checks.result == 'skipped' && needs.reuse.result == 'success')) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -334,8 +334,8 @@ jobs:
           cache: gradle
       - name: Validate version and set build metadata
         env:
-          VERSION: ${{ (inputs.version || (github.event_name == 'push' && '0.11.11' || '')) }}
-          VERSION_CODE: ${{ (inputs.version_code || (github.event_name == 'push' && '86' || '')) }}
+          VERSION: ${{ (inputs.version || (github.event_name == 'push' && '0.11.12' || '')) }}
+          VERSION_CODE: ${{ (inputs.version_code || (github.event_name == 'push' && '87' || '')) }}
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 - <<'PY'
@@ -362,7 +362,7 @@ jobs:
           p.write_text(s)
           PY
       - name: Test Android
-        if: (inputs.approved_run || (github.event_name == 'push' && '49184225277' || '')) != '49070485623' && (inputs.approved_run || (github.event_name == 'push' && '49184225277' || '')) != '49150089334' && (inputs.approved_run || (github.event_name == 'push' && '49184225277' || '')) != '49153738179' && (inputs.approved_run || (github.event_name == 'push' && '49184225277' || '')) != '49156280283' && (inputs.approved_run || (github.event_name == 'push' && '49184225277' || '')) != '49183348365' && (inputs.approved_run || (github.event_name == 'push' && '49184225277' || '')) != '49184225277'
+        if: (inputs.approved_run || '') != '49070485623' && (inputs.approved_run || '') != '49150089334' && (inputs.approved_run || '') != '49153738179' && (inputs.approved_run || '') != '49156280283' && (inputs.approved_run || '') != '49183348365' && (inputs.approved_run || '') != '49184225277'
         working-directory: android
         env:
           # Robolectric resolves its runtime SDKs separately from Gradle's Maven cache.
@@ -388,7 +388,7 @@ jobs:
           PHONEBOX_STORE_PASSWORD: ${{ secrets.PHONEBOX_STORE_PASSWORD }}
           PHONEBOX_KEY_ALIAS: ${{ secrets.PHONEBOX_KEY_ALIAS }}
           PHONEBOX_KEY_PASSWORD: ${{ secrets.PHONEBOX_KEY_PASSWORD }}
-          VERSION: ${{ (inputs.version || (github.event_name == 'push' && '0.11.11' || '')) }}
+          VERSION: ${{ (inputs.version || (github.event_name == 'push' && '0.11.12' || '')) }}
         run: |
           set -euo pipefail
           for name in KEYSTORE PHONEBOX_STORE_PASSWORD PHONEBOX_KEY_ALIAS PHONEBOX_KEY_PASSWORD; do
@@ -414,7 +414,7 @@ jobs:
           if-no-files-found: error
   mac:
     needs: [checks, reuse]
-    if: ${{ always() && !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck 0.11.11 Brazilian Portuguese finish')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && ((needs.checks.result == 'success' && needs.reuse.result == 'skipped') || (needs.checks.result == 'skipped' && needs.reuse.result == 'success')) }}
+    if: ${{ always() && !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck 0.11.12: approved Crivo 06 icons')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && ((needs.checks.result == 'success' && needs.reuse.result == 'skipped') || (needs.checks.result == 'skipped' && needs.reuse.result == 'success')) }}
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -422,11 +422,11 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - name: Verify Orbit Link native edge logic
-        if: (inputs.approved_run || (github.event_name == 'push' && '49184225277' || '')) == '49153443126' || (inputs.approved_run || (github.event_name == 'push' && '49184225277' || '')) == '49153738179'
+        if: (inputs.approved_run || '') == '49153443126' || (inputs.approved_run || '') == '49153738179'
         run: dotnet test agent/PhoneBox.Agent.Tests/PhoneBox.Agent.Tests.csproj -c Release --filter FullyQualifiedName~OrbitLinkTests --nologo
       - name: Publish Mac agent and assemble app
         env:
-          VERSION: ${{ (inputs.version || (github.event_name == 'push' && '0.11.11' || '')) }}
+          VERSION: ${{ (inputs.version || (github.event_name == 'push' && '0.11.12' || '')) }}
         run: |
           set -euo pipefail
           [[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || exit 2
@@ -446,7 +446,7 @@ jobs:
           p12-password: ${{ secrets.MACOS_SIGNING_P12_PASSWORD }}
       - name: Build, mount and smoke test disk image
         env:
-          VERSION: ${{ (inputs.version || (github.event_name == 'push' && '0.11.11' || '')) }}
+          VERSION: ${{ (inputs.version || (github.event_name == 'push' && '0.11.12' || '')) }}
         run: |
           set -euo pipefail
           mkdir -p dist
@@ -477,8 +477,8 @@ jobs:
       - name: Verify and publish both signed packages
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ (inputs.version || (github.event_name == 'push' && '0.11.11' || '')) }}
-          VERSION_CODE: ${{ (inputs.version_code || (github.event_name == 'push' && '86' || '')) }}
+          VERSION: ${{ (inputs.version || (github.event_name == 'push' && '0.11.12' || '')) }}
+          VERSION_CODE: ${{ (inputs.version_code || (github.event_name == 'push' && '87' || '')) }}
         run: |
           set -euo pipefail
           cd dist
