@@ -32,8 +32,8 @@ case "$mode" in
     fi
     cp "$src/PhoneBoxAgent" "$app/Contents/MacOS/PhoneBoxAgent"
     brand_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-    swift "$brand_root/tools/make-macos-icon.swift" "$app/Contents/Resources/PhoneBox.icns"
-    cp "$brand_root/packaging/macos/OrbitMenu.pdf" "$app/Contents/Resources/OrbitMenu.pdf"
+    swift "$brand_root/tools/make-macos-icon.swift" "$app/Contents/Resources/PhoneBox.icns" "$app/Contents/Resources/OrbitMenu.pdf"
+    test -s "$app/Contents/Resources/OrbitMenu.pdf"
     find "$src" -maxdepth 1 -type f ! -name PhoneBoxAgent ! -name '*.pdb' -exec cp {} "$app/Contents/Resources/" \;
     [ -x "$app/Contents/MacOS/PhoneBoxAgent" ] || { echo "copying the agent into the app failed" >&2; exit 1; }
     cat > "$app/Contents/Info.plist" <<EOF

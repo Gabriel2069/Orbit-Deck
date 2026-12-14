@@ -8,6 +8,19 @@ func hex(_ value: UInt32) -> CGColor {
     CGColor(srgbRed: CGFloat((value >> 16) & 255) / 255, green: CGFloat((value >> 8) & 255) / 255, blue: CGFloat(value & 255) / 255, alpha: 1)
 }
 
+// Shared geometry for the application icon and native status-item template.
+func deckPaths() -> (CGMutablePath, CGMutablePath) {
+    let ring = CGMutablePath()
+    ring.move(to:CGPoint(x:42,y:171))
+    ring.addCurve(to:CGPoint(x:29,y:120),control1:CGPoint(x:32,y:155),control2:CGPoint(x:29,y:139))
+    ring.addCurve(to:CGPoint(x:128,y:27),control1:CGPoint(x:29,y:66),control2:CGPoint(x:72,y:27))
+    ring.addCurve(to:CGPoint(x:227,y:124),control1:CGPoint(x:184,y:27),control2:CGPoint(x:227,y:69))
+    ring.addCurve(to:CGPoint(x:141,y:211),control1:CGPoint(x:227,y:180),control2:CGPoint(x:190,y:211))
+    ring.addLine(to:CGPoint(x:64,y:211))
+    let stem = CGMutablePath();stem.move(to:CGPoint(x:125,y:211));stem.addLine(to:CGPoint(x:125,y:131))
+    return (ring, stem)
+}
+
 func render(pixels: Int) -> CGImage {
     let space = CGColorSpace(name: CGColorSpace.sRGB)!
     let ctx = CGContext(data: nil, width: pixels, height: pixels, bitsPerComponent: 8, bytesPerRow: 0, space: space,
@@ -25,14 +38,7 @@ func render(pixels: Int) -> CGImage {
     }
     // Leave the canvas transparent; only the approved symbol is drawn.
     ctx.translateBy(x:122.88,y:122.88);ctx.scaleBy(x:3.04,y:3.04)
-    let ring = CGMutablePath()
-    ring.move(to:CGPoint(x:42,y:171))
-    ring.addCurve(to:CGPoint(x:29,y:120),control1:CGPoint(x:32,y:155),control2:CGPoint(x:29,y:139))
-    ring.addCurve(to:CGPoint(x:128,y:27),control1:CGPoint(x:29,y:66),control2:CGPoint(x:72,y:27))
-    ring.addCurve(to:CGPoint(x:227,y:124),control1:CGPoint(x:184,y:27),control2:CGPoint(x:227,y:69))
-    ring.addCurve(to:CGPoint(x:141,y:211),control1:CGPoint(x:227,y:180),control2:CGPoint(x:190,y:211))
-    ring.addLine(to:CGPoint(x:64,y:211))
-    let stem = CGMutablePath();stem.move(to:CGPoint(x:125,y:211));stem.addLine(to:CGPoint(x:125,y:131))
+    let (ring, stem) = deckPaths()
     for (path,width) in [(ring,CGFloat(30.72)),(stem,CGFloat(30.72))] {
         ctx.saveGState();ctx.addPath(path);ctx.setLineWidth(width);ctx.setLineCap(.round);ctx.setLineJoin(.round)
         ctx.replacePathWithStrokedPath();ctx.clip()
@@ -64,3 +70,20 @@ tool.waitUntilExit()
 try? FileManager.default.removeItem(atPath: iconset)
 guard tool.terminationStatus == 0 else { fatalError("iconutil failed") }
 print("wrote \(out)")
+
+// Generate the menu PDF in the same build instead of copying a historical binary.
+if CommandLine.arguments.count > 2 {
+    let url = URL(fileURLWithPath: CommandLine.arguments[2]) as CFURL
+    var bounds = CGRect(x: 0, y: 0, width: 18, height: 18)
+    guard let pdf = CGContext(url, mediaBox: &bounds, nil) else { fatalError("Could not create menu PDF") }
+    pdf.beginPDFPage(nil)
+    pdf.translateBy(x: 0, y: 18)
+    pdf.scaleBy(x: 18.0/256, y: -18.0/256)
+    let (ring, stem) = deckPaths()
+    pdf.setStrokeColor(CGColor(gray: 0, alpha: 1))
+    pdf.setLineWidth(30.72)
+    pdf.setLineCap(.round); pdf.setLineJoin(.round)
+    pdf.addPath(ring); pdf.addPath(stem); pdf.strokePath()
+    pdf.endPDFPage(); pdf.closePDF()
+    print("wrote approved 18pt Orbit menu template")
+}

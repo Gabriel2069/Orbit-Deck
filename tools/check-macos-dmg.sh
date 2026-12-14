@@ -33,6 +33,9 @@ if [ -f "$app/Contents/Resources/Assets.car" ]; then
   [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconName' "$app/Contents/Info.plist")" = PhoneBox ] || { echo "::error::adaptive icon catalog not registered"; exit 1; }
 fi
 [ -s "$app/Contents/Resources/OrbitMenu.pdf" ] || { echo "::error::Orbit menu symbol missing"; exit 1; }
+if cmp -s "$app/Contents/Resources/OrbitMenu.pdf" "$root/packaging/macos/OrbitMenu.pdf"; then
+  echo "::error::historical Orbit menu symbol was packaged"; exit 1
+fi
 [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$app/Contents/Info.plist")" = "Orbit Deck" ] || { echo "::error::Orbit Deck display name missing"; exit 1; }
 codesign --verify --deep --strict --verbose=2 "$app"
 

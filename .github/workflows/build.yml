@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   metadata:
-    if: github.event_name != 'push' || github.repository_id != '1494012867' || (github.event.head_commit.message != 'Orbit Deck 0.11.11 Brazilian Portuguese finish' && github.event.head_commit.message != 'Orbit Deck 0.11.12 focused identity release')
+    if: github.event_name != 'push' || github.repository_id != '1494012867' || (github.event.head_commit.message != 'Orbit Deck 0.11.11 Brazilian Portuguese finish' && github.event.head_commit.message != 'Orbit Deck 0.11.13 synchronize visible marks')
     name: Release metadata
     runs-on: ubuntu-latest
     steps:
@@ -27,7 +27,7 @@ jobs:
           python3 tools/test-winget-manifests.py
 
   android:
-    if: github.event_name != 'push' || github.repository_id != '1494012867' || (github.event.head_commit.message != 'Orbit Deck 0.11.11 Brazilian Portuguese finish' && github.event.head_commit.message != 'Orbit Deck 0.11.12 focused identity release')
+    if: github.event_name != 'push' || github.repository_id != '1494012867' || (github.event.head_commit.message != 'Orbit Deck 0.11.11 Brazilian Portuguese finish' && github.event.head_commit.message != 'Orbit Deck 0.11.13 synchronize visible marks')
     name: Android panel (APK)
     runs-on: ubuntu-latest
     steps:
@@ -65,7 +65,7 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
   ui:
-    if: github.event_name != 'push' || github.repository_id != '1494012867' || (github.event.head_commit.message != 'Orbit Deck 0.11.11 Brazilian Portuguese finish' && github.event.head_commit.message != 'Orbit Deck 0.11.12 focused identity release')
+    if: github.event_name != 'push' || github.repository_id != '1494012867' || (github.event.head_commit.message != 'Orbit Deck 0.11.11 Brazilian Portuguese finish' && github.event.head_commit.message != 'Orbit Deck 0.11.13 synchronize visible marks')
     name: UI tests (panel and settings in a browser)
     # Keep browser dependencies stable during the ubuntu-latest image migration.
     runs-on: ubuntu-24.04
@@ -98,7 +98,7 @@ jobs:
             tools/ui-tests/test-results/
 
   agent:
-    if: github.event_name != 'push' || github.repository_id != '1494012867' || (github.event.head_commit.message != 'Orbit Deck 0.11.11 Brazilian Portuguese finish' && github.event.head_commit.message != 'Orbit Deck 0.11.12 focused identity release')
+    if: github.event_name != 'push' || github.repository_id != '1494012867' || (github.event.head_commit.message != 'Orbit Deck 0.11.11 Brazilian Portuguese finish' && github.event.head_commit.message != 'Orbit Deck 0.11.13 synchronize visible marks')
     name: Agent (${{ matrix.rid }})
     strategy:
       fail-fast: false
@@ -241,6 +241,6 @@ jobs:
           path: out/
 
   artifact-transfer:
-    if: github.event_name != 'push' || github.repository_id != '1494012867' || (github.event.head_commit.message != 'Orbit Deck 0.11.11 Brazilian Portuguese finish' && github.event.head_commit.message != 'Orbit Deck 0.11.12 focused identity release')
+    if: github.event_name != 'push' || github.repository_id != '1494012867' || (github.event.head_commit.message != 'Orbit Deck 0.11.11 Brazilian Portuguese finish' && github.event.head_commit.message != 'Orbit Deck 0.11.13 synchronize visible marks')
     name: Artifact transfer contract
     uses: ./.github/workflows/artifact-contract.yml
