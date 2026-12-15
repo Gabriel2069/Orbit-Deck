@@ -480,7 +480,7 @@ jobs:
   mac:
     needs: [checks, reuse]
     if: ${{ always() && !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Orbit Deck 0.11.16 touch performance')) && github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && ((needs.checks.result == 'success' && needs.reuse.result == 'skipped') || (needs.checks.result == 'skipped' && needs.reuse.result == 'success')) }}
-    runs-on: macos-latest
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
