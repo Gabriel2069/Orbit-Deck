@@ -1,0 +1,68 @@
+name: Orbit Deck 0.11.16 Android recovery
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/orbit-android-touch-release.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: orbit-android-release
+  cancel-in-progress: false
+jobs:
+  publish-android:
+    if: github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Orbit Deck 0.11.16 touch performance'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - name: Verify exact tested Android candidate and artifact identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, subprocess
+          repo=os.environ['GITHUB_REPOSITORY']
+          base='91533e216960cf46a65c30d109aed2fac13035bc'
+          run_id=49641827524
+          def api(path):
+              return json.loads(subprocess.check_output(['gh','api',f'repos/{repo}/{path}'],text=True))
+          r=api(f'actions/runs/{run_id}')
+          assert r['head_sha']==base and r['head_branch']=='main' and r['path']=='.github/workflows/orbit-android-release.yml' and r['status']=='completed' and r['event']=='push'
+          assert r['head_repository']['full_name']==repo
+          jobs=api(f'actions/runs/{run_id}/jobs?filter=latest&per_page=100')['jobs']
+          passed={j['name'] for j in jobs if j['conclusion']=='success'}
+          assert {'reuse','build'} <= passed
+          assert any(j['name']=='mac' and j['conclusion']=='cancelled' for j in jobs)
+          changes=subprocess.check_output(['git','diff','--name-only',base,os.environ['GITHUB_SHA']],text=True).splitlines()
+          assert changes==['.github/workflows/orbit-android-touch-release.yml'], changes
+          a=api(f'actions/runs/{run_id}/artifacts')['artifacts']
+          assert any(x['id']==16927862484 and x['name']=='orbit-android-release' and not x['expired'] for x in a)
+          assert api('releases/latest')['tag_name']=='v0.11.15'
+          PY
+      - name: Retrieve verified signed APK from successful Android build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: orbit-android-release
+          path: dist
+          run-id: 49641827524
+          github-token: ${{ github.token }}
+      - name: Verify checksum and publish Android-only update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd dist
+          test -s PhoneBox-0.11.16.apk
+          test -s android.sha256
+          sha256sum -c android.sha256
+          sha256sum PhoneBox-0.11.16.apk > SHA256SUMS-0.11.16.txt
+          gh release create v0.11.16 PhoneBox-0.11.16.apk SHA256SUMS-0.11.16.txt --repo "$GITHUB_REPOSITORY" --target '91533e216960cf46a65c30d109aed2fac13035bc' --draft --title 'Orbit Deck 0.11.16 (Android 91)' --notes 'Android-only touch performance update. Signed APK and checksum recovered from successful run 49641827524. Mac 0.11.15 remains supported; no DMG in this release because the macOS job was cancelled before starting. The updater does not offer a Mac update without a matching asset. No change to signing identities or user data.'
+          gh release view v0.11.16 --repo "$GITHUB_REPOSITORY" --json assets,isDraft | python3 -c 'import json,sys; r=json.load(sys.stdin); assert r["isDraft"]; assert {a["name"] for a in r["assets"]}=={"PhoneBox-0.11.16.apk","SHA256SUMS-0.11.16.txt"}'
+          gh release edit v0.11.16 --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          gh release view v0.11.16 --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,assets | python3 -c 'import json,sys; r=json.load(sys.stdin); assert not r["isDraft"] and not r["isPrerelease"]; assert {a["name"] for a in r["assets"]}=={"PhoneBox-0.11.16.apk","SHA256SUMS-0.11.16.txt"}'
