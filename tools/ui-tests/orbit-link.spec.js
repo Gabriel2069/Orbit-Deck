@@ -18,10 +18,11 @@ test('Orbit Link central switch labels stay consistent through the session state
   await page.goto('/panel/');
   const states=await page.evaluate(async()=>{
     const {orbitLinkState}=await import('/panel/orbit-link.js');
-    return ['off','connecting','pending','armed','active'].map(s=>orbitLinkState(s,'123456'));
+    return ['off','connecting','pending','starting','armed','active'].map(s=>orbitLinkState(s,'123456'));
   });
-  expect(states.map(s=>s.on)).toEqual([false,true,true,true,true]);
+  expect(states.map(s=>s.on)).toEqual([false,true,true,true,true,true]);
   expect(states[2].detail).toContain('123456');
-  expect(states[3].detail).toContain('Ready');
-  expect(states[4].detail).toContain('Controlling');
+  expect(states[3].detail).toContain('Iniciando');
+  expect(states[4].detail).toContain('Ready');
+  expect(states[5].detail).toContain('Controlling');
 });

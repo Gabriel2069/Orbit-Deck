@@ -12,3 +12,6 @@ Run 49072565574: Android and macOS passed; 2003 browser tests passed, two failed
 
 ## Integration 0.11.7
 Integrated as an explicitly opt-in experimental preview at the user's request; not a validated Universal Control replacement. Preserve 0.11.6 UI and adaptive icon. Prior preview browser and Android jobs succeeded; Mac job was cancelled. Focused browser/edge checks, signed packaging and real device review remain distinct.
+
+## 0.11.17 · Native approval dialog
+Explicit menu action `Orbit Link…` opens a local AppKit confirmation after menu tracking. The displayed request code is captured and must still match on approval; Cancel is first and no side is selected by default. Shows concrete rejection/startup diagnostics; state is starting until the tap is confirmed enabled and safety checks pass. No HTTP approval route, automatic approval, new permissions, wider input scope, or persistent secret. Old 0.11.16 Android remains protocol compatible (brief starting state); new APK labels it. Native signing and physical validation remain required. Prior 0.11.16 was Android-only because Mac runners cancelled before starting; avoid paid runner.

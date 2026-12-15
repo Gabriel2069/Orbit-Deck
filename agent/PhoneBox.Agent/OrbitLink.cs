@@ -12,7 +12,7 @@ internal sealed class OrbitLink
     private readonly object _gate = new();
     private readonly List<Frame> _frames = new(128);
     private string? _device, _secret, _code;
-    private bool _approved, _active, _left = true, _polling, _tapRunning, _pressed;
+    private bool _approved, _ready, _active, _left = true, _polling, _tapRunning, _pressed;
     private int _width, _height;
     private long _expires, _lease;
     private double _x, _y, _minX, _maxX;
@@ -21,7 +21,7 @@ internal sealed class OrbitLink
     private TaskCompletionSource<bool>? _wake;
     private long Now => Environment.TickCount64;
     private bool Valid => _secret is not null && Now < _expires && Now < _lease;
-    private string State => !Valid ? "off" : !_approved ? "pending" : _active ? "active" : "armed";
+    private string State => !Valid ? "off" : !_approved ? "pending" : !_ready ? "starting" : _active ? "active" : "armed";
     internal LinkStatus Status()
     {
         lock (_gate) { if (!Valid) StopLocked(); return new(OperatingSystem.IsMacOS() ? State : "unavailable", _code, _device); }
@@ -41,18 +41,61 @@ internal sealed class OrbitLink
             return Results.Json(new { secret=_secret, code=_code });
         }
     }
-    internal bool Approve(string? code, string? side)
+    // Only native, explicit local consent invokes this method; no HTTP approval endpoint.
+    // A request is not armed until the native tap is actually installed.
+    internal static string? ApprovalProblem(bool mac, bool valid, bool busy, bool sameCode, string? side,
+        bool accessible, bool? locked, bool secure)
     {
+        if (!mac) return "unavailable";
+        if (!valid || !sameCode) return "expired";
+        if (busy) return "busy";
+        if (side is not ("left" or "right")) return "side";
+        if (!accessible) return "accessibility";
+        if (locked != false) return "locked";
+        if (secure) return "secure";
+        return null;
+    }
+    internal async Task<string?> ApproveAsync(string? code, string? side)
+    {
+        var started = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
         lock (_gate)
         {
-            if (!OperatingSystem.IsMacOS() || !Valid || _approved || _tapRunning || code != _code || side is not ("left" or "right") || AXIsProcessTrusted()==0 || MacSessionLock.IsLocked()!=false) return false;
-            _left=side=="left"; _approved=true; _expires=Now+30*60*1000; _tapRunning=true;
+            if (!OperatingSystem.IsMacOS()) return "unavailable";
+            string? problem;
+            try
+            {
+                problem = ApprovalProblem(true, Valid, _approved || _tapRunning,
+                    code is not null && code == _code, side, AXIsProcessTrusted()!=0,
+                    MacSessionLock.IsLocked(), IsSecureEventInputEnabled());
+            }
+            catch { return "native"; }
+            if (problem is not null) return problem;
+            _left=side=="left"; _approved=true; _ready=false; _expires=Now+30*60*1000; _tapRunning=true;
             _nextDisplays=0; _nextSafetyCheck=0;
-            new Thread(RunTap) { IsBackground=true, Name="Orbit Link" }.Start();
+            try { new Thread(() => RunTap(started)) { IsBackground=true, Name="Orbit Link" }.Start(); }
+            catch { StopLocked(); _tapRunning=false; return "native"; }
             _wake?.TrySetResult(true);
-            return true;
+        }
+        try { return await started.Task.WaitAsync(TimeSpan.FromSeconds(3)); }
+        catch (TimeoutException)
+        {
+            lock (_gate) { if (!started.Task.IsCompleted) StopLocked(); }
+            return "timeout";
         }
     }
+    internal static string ApprovalMessage(string? problem) => problem switch
+    {
+        null => "Link pronto. Mova o cursor para fora da borda do Mac voltada para o Galaxy. Escape encerra o controle.",
+        "expired" => "O código expirou ou mudou. Ative o Orbit Link novamente no Galaxy e compare o novo código.",
+        "busy" => "Já existe uma sessão em preparação ou ativa.",
+        "accessibility" => "Autorize o Orbit Deck em Ajustes do Sistema > Privacidade e Segurança > Acessibilidade. Reinicie o Deck e tente novamente.",
+        "locked" => "Desbloqueie o Mac e use a sessão gráfica local.",
+        "secure" => "A entrada segura do macOS está ativa. Saia do campo protegido ou da janela que a está usando e tente novamente.",
+        "tap" => "O macOS recusou iniciar o capturador de eventos. Confira Acessibilidade e Monitoramento de Entrada para Orbit Deck, depois reinicie o aplicativo.",
+        "timeout" => "O capturador não respondeu a tempo. A sessão foi encerrada por segurança. Tente novamente.",
+        "side" => "Escolha a posição do Galaxy.",
+        _ => "Não foi possível iniciar o Orbit Link nesta sessão do macOS."
+    };
     private bool Matches(string device, string secret) =>
         Valid && _device == device && _secret is { } actual && secret.Length==64 &&
         CryptographicOperations.FixedTimeEquals(System.Text.Encoding.ASCII.GetBytes(actual),System.Text.Encoding.ASCII.GetBytes(secret));
@@ -89,7 +132,7 @@ internal sealed class OrbitLink
     internal void Stop() { lock (_gate) StopLocked(); }
     private void StopLocked()
     {
-        _secret=null; _device=null; _code=null; _approved=false; _active=false; _pressed=false;
+        _secret=null; _device=null; _code=null; _approved=false; _ready=false; _active=false; _pressed=false;
         _frames.Clear(); _wake?.TrySetResult(true);
     }
     private void Enqueue(Frame frame)
@@ -103,7 +146,7 @@ internal sealed class OrbitLink
         left ? x<=min+1 && delta<0 : x>=max-2 && delta>0;
     internal static bool CrossingBack(bool left,double x,double delta,int width) =>
         left ? x+delta>=width && delta>0 : x+delta<0 && delta<0;
-    private void RunTap()
+    private void RunTap(TaskCompletionSource<string?> started)
     {
         nint tap=0, source=0, mode=0;
         TapCallback callback=OnEvent;
@@ -113,12 +156,22 @@ internal sealed class OrbitLink
             ulong mask=0;
             foreach (int type in new[]{1,2,3,4,5,6,7,10,11,12,22,25,26,27}) mask |= 1UL<<type;
             tap=CGEventTapCreate(1,0,0,mask,callback,0);
-            if(tap==0) return;
+            if(tap==0) { started.TrySetResult("tap"); return; }
             source=CFMachPortCreateRunLoopSource(0,tap,0);
             mode=CFStringCreateWithCString(0,"kCFRunLoopDefaultMode",0x08000100);
-            if(source==0 || mode==0) return;
+            if(source==0 || mode==0) { started.TrySetResult("tap"); return; }
             CFRunLoopAddSource(CFRunLoopGetCurrent(),source,mode);
             CGEventTapEnable(tap,true);
+            lock(_gate)
+            {
+                if(!Valid || !_approved) { started.TrySetResult("expired"); return; }
+                if(MacSessionLock.IsLocked()!=false || AXIsProcessTrusted()==0 || IsSecureEventInputEnabled())
+                { started.TrySetResult("tap"); return; }
+                if(!CGEventTapIsEnabled(tap)) { started.TrySetResult("tap"); return; }
+                _ready=true;
+                started.TrySetResult(null);
+                _wake?.TrySetResult(true);
+            }
             while(true)
             {
                 lock(_gate)
@@ -133,7 +186,7 @@ internal sealed class OrbitLink
                 CFRunLoopRunInMode(mode,0.2,true);
             }
         }
-        catch { /* no event data in logs; fail open for the Mac */ }
+        catch { started.TrySetResult("native"); /* no event data in logs; fail open for the Mac */ }
         finally
         {
             if(tap!=0) CGEventTapEnable(tap,false);
@@ -142,6 +195,7 @@ internal sealed class OrbitLink
             if(mode!=0) CFRelease(mode);
             GC.KeepAlive(callback);
             lock(_gate) { StopLocked(); _tapRunning=false; }
+            started.TrySetResult("tap");
         }
     }
     private nint OnEvent(nint proxy,uint type,nint ev,nint user)
@@ -151,6 +205,7 @@ internal sealed class OrbitLink
             lock(_gate)
             {
                 if(!Valid || !_approved) { StopLocked(); return ev; }
+                if(!_ready) return ev;
                 if(type>=0xfffffffe) { StopLocked(); return ev; } // tap disabled by timeout/user input
                 if(type==10 && CGEventGetIntegerValueField(ev,9)==53) { StopLocked(); return ev; } // Escape always returns Mac control
                 if(!_active)
@@ -214,6 +269,7 @@ internal sealed class OrbitLink
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate nint TapCallback(nint proxy,uint type,nint ev,nint user);
     [DllImport(CG)] private static extern nint CGEventTapCreate(uint location,uint placement,uint options,ulong mask,TapCallback callback,nint user);
     [DllImport(CG)] private static extern void CGEventTapEnable(nint tap,[MarshalAs(UnmanagedType.U1)]bool enabled);
+    [DllImport(CG)] [return:MarshalAs(UnmanagedType.U1)] private static extern bool CGEventTapIsEnabled(nint tap);
     [DllImport(CG)] private static extern Point CGEventGetLocation(nint ev);
     [DllImport(CG)] private static extern long CGEventGetIntegerValueField(nint ev,uint field);
     [DllImport(CG)] private static extern ulong CGEventGetFlags(nint ev);

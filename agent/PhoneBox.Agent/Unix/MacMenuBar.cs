@@ -50,6 +50,8 @@ internal static class MacMenuBar
     private static ILogger? _log;
     private static IntPtr _app, _menu, _handler;
     private static Action3? _closeMenuOnMain;
+    private static readonly System.Collections.Concurrent.ConcurrentQueue<Action> MainActions = new();
+    private static bool _modalOpen;
 
     private static IntPtr Cls(string name) => objc_getClass(name);
     private static IntPtr Sel(string name) => sel_registerName(name);
@@ -103,7 +105,7 @@ internal static class MacMenuBar
         {
             var created = objc_allocateClassPair(Cls("NSObject"), "PhoneBoxMenuTarget", 0);
             class_addMethod(created, Sel("menuClicked:"), Marshal.GetFunctionPointerForDelegate(_clicked), "v@:@");
-            _closeMenuOnMain = (_, _, _) => Send(_menu, Sel("cancelTracking")); // a no-op while no menu is open
+            _closeMenuOnMain = (_, _, _) => { Send(_menu, Sel("cancelTracking")); if (_modalOpen) Send(_app, Sel("abortModal")); };
             class_addMethod(created, Sel("closeMenu:"), Marshal.GetFunctionPointerForDelegate(_closeMenuOnMain), "v@:@");
             objc_registerClassPair(created);
             target = created;
@@ -195,6 +197,7 @@ internal static class MacMenuBar
                     var until = Send(Cls("NSDate"), Sel("dateWithTimeIntervalSinceNow:"), 0.5);
                     var ev = SendEvent(app, Sel("nextEventMatchingMask:untilDate:inMode:dequeue:"), ulong.MaxValue, until, mode, 1);
                     if (ev != IntPtr.Zero) Send(app, Sel("sendEvent:"), ev);
+                    if (!hostStopped() && MainActions.TryDequeue(out var action)) Guard(action);
                 }
                 finally { objc_autoreleasePoolPop(pool); }
             }
@@ -217,8 +220,7 @@ internal static class MacMenuBar
             "Orbit Deck · Desk" => "desktopcomputer",
             "Orbit Deck · Eco" => "leaf",
             "Orbit Link · Desativado" => "link",
-            "Confirmar à esquerda" => "arrow.left",
-            "Confirmar à direita" => "arrow.right",
+            "Orbit Link…" => "link.circle",
             "Desativar Orbit Link" => "link.badge.minus",
             "Orbit Deck · Gaming (Encerrar)" => "gamecontroller",
             "Instalar atualização" => "arrow.down.circle",
@@ -302,22 +304,6 @@ internal static class MacMenuBar
         var app = UpdateService.BundleDir(AppContext.BaseDirectory);
         var power = OrbitPowerProfile.Load(configDir);
         var link = OrbitLink.Shared;
-        // The code shown by each menu item is the exact request the click can approve.
-        // A newer request must never silently replace the one the user compared.
-        string? leftCode = null, rightCode = null;
-        string ConfirmTitle(bool left)
-        {
-            var status = link.Status();
-            var code = status.State == "pending" ? status.Code : null;
-            if (left) leftCode = code; else rightCode = code;
-            return code is null ? "Orbit Link" : $"Confirmar {code} · Galaxy à {(left ? "esquerda" : "direita")}";
-        }
-        void Confirm(bool left)
-        {
-            var code = left ? leftCode : rightCode;
-            if (code is not null && !link.Approve(code, left ? "left" : "right"))
-                _log?.LogWarning("Orbit Link approval unavailable; check macOS input permissions or retry the matching code");
-        }
         void SelectPower(bool eco)
         {
             if (power.Eco == eco) return;
@@ -338,13 +324,13 @@ internal static class MacMenuBar
             new("Orbit Link · Desativado", DynamicTitle: () => link.Status().State switch
             {
                 "pending" => "Orbit Link · Compare o código no Galaxy",
+                "starting" => "Orbit Link · Iniciando…",
                 "armed" => "Orbit Link · Pronto",
                 "active" => "Orbit Link · Controle ativo",
                 _ => "Orbit Link · Desativado (inicie no Galaxy)"
             }),
-            new("Confirmar à esquerda", () => Confirm(true), DynamicTitle: () => ConfirmTitle(true), Visible: () => link.Status().State == "pending"),
-            new("Confirmar à direita", () => Confirm(false), DynamicTitle: () => ConfirmTitle(false), Visible: () => link.Status().State == "pending"),
-            new("Desativar Orbit Link", link.Stop, Visible: () => link.Status().State is "pending" or "armed" or "active"),
+            new("Orbit Link…", () => MainActions.Enqueue(() => ShowLinkDialog(link))),
+            new("Desativar Orbit Link", link.Stop, Visible: () => link.Status().State is "pending" or "starting" or "armed" or "active"),
             new("Orbit Deck · Gaming (Encerrar)", () => { _quitting = true; AppRestart.Requested = false; life.StopApplication(); }),
             MenuEntry.Separator,
             new("Instalar atualização", () => _ = updates.ApplyAsync(), DynamicTitle: () => "Instalar atualização " + updates.Status().Latest,
@@ -361,6 +347,61 @@ internal static class MacMenuBar
             MenuEntry.Separator,
             new("Encerrar Orbit Deck", () => { _quitting = true; life.StopApplication(); }, Key: "q"),
         ];
+    }
+
+    // Run only on the AppKit main thread, after menu tracking returns. No browser/network approval surface.
+    private static int LinkAlert(string title, string detail, params string[] buttons)
+    {
+        var alert = Send(Send(Cls("NSAlert"), Sel("alloc")), Sel("init"));
+        if (alert == IntPtr.Zero) return -1;
+        try
+        {
+            Send(alert, Sel("setMessageText:"), Str(title));
+            Send(alert, Sel("setInformativeText:"), Str(detail));
+            for (var i=0; i<buttons.Length; i++)
+            {
+                var button=Send(alert, Sel("addButtonWithTitle:"), Str(buttons[i]));
+                // Escape/Return must not approve: explicit side selection is required.
+                Send(button, Sel("setKeyEquivalent:"), Str(i==0 ? "\\u001b" : ""));
+            }
+            Send(_app, Sel("activateIgnoringOtherApps:"), (IntPtr)1);
+            _modalOpen=true;
+            return (int)Send(alert, Sel("runModal"));
+        }
+        finally { _modalOpen=false; Send(alert, Sel("release")); }
+    }
+    private static void ShowLinkDialog(OrbitLink link)
+    {
+        var status=link.Status();
+        if (status.State!="pending" || status.Code is not { } code)
+        {
+            var description=status.State switch
+            {
+                "starting" => "A sessão está iniciando.",
+                "armed" => OrbitLink.ApprovalMessage(null),
+                "active" => "Controle ativo no Galaxy. Escape encerra a sessão.",
+                _ => "Abra a central de páginas no Galaxy e ative o Orbit Link. Depois volte a esta janela para comparar o código."
+            };
+            var running=status.State is "starting" or "armed" or "active";
+            if (running)
+            {
+                if (LinkAlert("Orbit Link",description,"Fechar","Encerrar sessão")==1001) link.Stop();
+            }
+            else LinkAlert("Orbit Link",description,"Fechar");
+            return;
+        }
+        var choice=LinkAlert("Orbit Link · "+code,
+            "Confirme somente se o mesmo código aparece no Galaxy que você está usando. Escolha o lado em que o Galaxy está em relação ao Mac.",
+            "Cancelar","Galaxy à esquerda","Galaxy à direita");
+        if (choice is not (1001 or 1002)) return;
+        _ = Task.Run(async () =>
+        {
+            string? problem;
+            try { problem=await link.ApproveAsync(code, choice==1001?"left":"right"); }
+            catch { problem="native"; }
+            MainActions.Enqueue(() => LinkAlert(problem is null?"Orbit Link · Pronto":"Orbit Link · Não iniciou",
+                OrbitLink.ApprovalMessage(problem),"Fechar"));
+        });
     }
 
     private static void Guard(Action action)

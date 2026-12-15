@@ -103,7 +103,8 @@ export function installOrbitLink({native, headers, icon, toast, idle}) {
 export function orbitLinkState(state,code='') {
   switch(state) {
     case 'connecting': return {on:true, detail:'Connecting…', indicator:'Orbit Link · Connecting'};
-    case 'pending': return {on:true, detail:'Confirm '+code+' in Mac menu', indicator:'Confirm '+code+' on Mac'};
+    case 'pending': return {on:true, detail:'Abra Orbit Link… no Mac · '+code, indicator:'Confirme '+code+' no Mac'};
+    case 'starting': return {on:true, detail:'Iniciando no Mac…', indicator:'Orbit Link · Iniciando'};
     case 'armed': return {on:true, detail:'Ready · move across edge', indicator:'Orbit Link · Ready'};
     case 'active': return {on:true, detail:'Controlling this panel', indicator:'Orbit Link · Active'};
     default: return {on:false, detail:'Off · share mouse & keyboard', indicator:''};
