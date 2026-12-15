@@ -3722,6 +3722,9 @@ function swipeTurnsPage(el) {
 pager.addEventListener('touchstart', (e) => {
   swipeTracking = false;
   if (e.touches.length !== 1 || pages.length < 2) return;
+  // This tracker only performs edge wrap-around. Ordinary page swipes use native
+  // scroll snapping; avoid synchronous computed-style traversal on interior pages.
+  if (curPage !== 0 && curPage !== pages.length - 1) return;
   // Dragging a slider, the volume bar, a list or the station carousel must never flip (or wrap) the page.
   // The position bar and the volume's cover let a quick swipe through (#881); a held drag on them is caught below.
   if (volDragging || e.target.closest?.('input, textarea, select, [contenteditable], .s-list, .vb, .radio-carousel-track, .ac-dial')

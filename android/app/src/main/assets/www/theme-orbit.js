@@ -12,10 +12,13 @@ function clear() {
 }
 function allowed() { return enabled && !reduce.matches && !document.body.classList.contains('e-ink') && !document.hidden; }
 function point(event) {
+  // Finger and pen input must never pay for optical hit testing or layout reads.
+  // Keep the static glass surface and the controls' existing CSS press feedback.
+  if (event.pointerType !== 'mouse') return clear();
   if (!allowed()) return clear();
   const card = event.target instanceof Element ? event.target.closest(cardSelector) : null;
   if (!card) return clear();
-  // Touch uses the lightweight optical layer; true backdrop sampling is reserved for mouse hover.
+  // Only a real mouse drives the moving optical layer; touch stays on the static surface.
   pending = { card, x: event.clientX, y: event.clientY, mouse: event.pointerType === 'mouse' };
   if (!raf) raf = requestAnimationFrame(draw);
 }

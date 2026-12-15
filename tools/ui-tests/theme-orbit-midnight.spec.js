@@ -4,14 +4,14 @@ async function show(page,display){await page.goto('/panel/style.css');await page
 test('Orbit applies to arbitrary pages and preserves geometry and flat overrides',async({page})=>{await show(page,{theme:'default'});const geometry=()=>page.locator('#pager .grid > .w').evaluateAll(ws=>ws.map(w=>[w.style.gridColumn,w.style.gridRow]));const before=await geometry();await show(page,{theme:'orbit-midnight'});await expect(page.locator('html')).toHaveAttribute('data-theme','orbit-midnight');expect(await geometry()).toEqual(before);await expect(page.locator('#pager .page')).toHaveCount(2);expect(await page.locator('.w-stat').first().evaluate(w=>getComputedStyle(w).backgroundImage)).toContain('radial-gradient');const flat=page.locator('[data-widget-surface="flat"]');await expect(flat).toHaveCSS('border-radius','7px');await expect(flat).toHaveCSS('background-image','none');});
 test('Orbit respects reduced motion and e-ink',async({page})=>{await page.emulateMedia({reducedMotion:'reduce'});await show(page,{theme:'orbit-midnight'});await expect(page.locator('#pager .grid').first()).toHaveCSS('transform','none');await show(page,{theme:'orbit-midnight',eInk:true});await expect(page.locator('body')).toHaveClass(/e-ink/);expect(await page.locator('.w-stat').first().evaluate(w=>getComputedStyle(w).backgroundImage)).not.toContain('radial-gradient');});
 
-test('Orbit light responds to a pointer and clears on cancellation',async({page})=>{
+test('Orbit light responds to a mouse and clears on cancellation',async({page})=>{
   await show(page,{theme:'orbit-midnight'});
   const card=page.locator('.w-stat').first();
   const rect=await card.boundingBox();
-  await card.dispatchEvent('pointerdown',{pointerType:'touch',clientX:rect.x+rect.width*.3,clientY:rect.y+rect.height*.4,bubbles:true});
+  await card.dispatchEvent('pointerdown',{pointerType:'mouse',clientX:rect.x+rect.width*.3,clientY:rect.y+rect.height*.4,bubbles:true});
   await expect(card).toHaveClass(/orbit-lit/);
   expect(await card.evaluate(el=>parseFloat(el.style.getPropertyValue('--orbit-light-x')))).toBeCloseTo(30,0);
-  await card.dispatchEvent('pointercancel',{pointerType:'touch',bubbles:true});
+  await card.dispatchEvent('pointercancel',{pointerType:'mouse',bubbles:true});
   await expect(card).not.toHaveClass(/orbit-lit/);
 });
 
@@ -187,4 +187,28 @@ test('Midnight surface repair keeps one canvas and panels inside the content col
   if(art) expect(stage.y).toBeGreaterThanOrEqual(art.y+art.height-1);
   const editor=await page.locator('#pageEditor').boundingBox();
   expect(stage.x+stage.width).toBeLessThanOrEqual(editor.x+editor.width+1);
+});
+
+test('Orbit touch performance avoids optical layout reads and preserves click delivery',async({page})=>{
+  await show(page,{theme:'orbit-midnight',orbitMotion:'fluid',orbitRefraction:'focus'});
+  const card=page.locator('.w-stat').first();
+  const result=await card.evaluate(async el=>{
+    let reads=0, clicks=0;
+    const original=el.getBoundingClientRect;
+    const onClick=()=>clicks++;
+    el.addEventListener('click',onClick);
+    el.getBoundingClientRect=function(){reads++;return original.call(this);};
+    try {
+      el.dispatchEvent(new PointerEvent('pointerdown',{pointerType:'touch',clientX:25,clientY:25,bubbles:true}));
+      await new Promise(requestAnimationFrame);
+      const lit=el.classList.contains('orbit-lit');
+      el.dispatchEvent(new PointerEvent('pointerup',{pointerType:'touch',bubbles:true}));
+      el.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+      return {lit,clicks,reads};
+    } finally { el.getBoundingClientRect=original;el.removeEventListener('click',onClick); }
+  });
+  expect(result.lit).toBe(false);
+  expect(result.clicks).toBe(1);
+  expect(result.reads).toBe(0);
+  await expect(card).not.toHaveClass(/orbit-lit/);
 });

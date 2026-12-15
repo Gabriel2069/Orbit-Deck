@@ -586,3 +586,20 @@ body[data-theme="orbit-midnight"]:not(.e-ink) #overview .orbit-link-control .ol-
 body[data-theme="orbit-midnight"]:not(.e-ink) #overview .orbit-link-control[data-state="pending"] .ol-symbol { color:#ffd17a; }
 body[data-theme="orbit-midnight"]:not(.e-ink) #overview .orbit-link-control[data-state="active"] .ol-symbol { color:#83e1ab; }
 body[data-theme="orbit-midnight"]:not(.e-ink) .toast:not(.ok,.warn,.err) { border-color:rgba(166,201,245,.35); }
+
+/* Touch performance: no moving optical paint or scale on coarse primary pointers.
+   Preserve semantic states, static surfaces, native scroll and slider gestures. */
+@media (hover:none) and (pointer:coarse) {
+  body[data-theme="orbit-midnight"]:not(.e-ink) :is(.ic,.key,.deck-button,.chip-btn,.ps-btn):active {
+    transform:none;
+    transition-duration:0ms;
+  }
+  body[data-theme="orbit-midnight"]:not(.e-ink) .page .orbit-lit.orbit-pointer-mouse {
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+  }
+  body[data-theme="orbit-midnight"]:not(.e-ink) #overview:not([hidden]) .ov-head,
+  body[data-theme="orbit-midnight"]:not(.e-ink) .p-sheet:not([hidden]) {
+    animation-duration:100ms;
+  }
+}
