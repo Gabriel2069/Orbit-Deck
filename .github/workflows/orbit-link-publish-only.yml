@@ -1,0 +1,71 @@
+name: Orbit Deck 0.11.17 publish verified packages
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/orbit-link-publish-only.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: orbit-android-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository_id == '1494012867' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.event.head_commit.message == 'Orbit Deck 0.11.17 publish verified packages'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - name: Verify source and previously approved artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, subprocess
+          repo=os.environ['GITHUB_REPOSITORY']
+          def api(p):
+              return json.loads(subprocess.check_output(['gh','api',f'repos/{repo}/{p}'],text=True))
+          for run,sha,path,passed,artifact,name in [
+              (49676237082,'0e4248173415b00f1d2fe0083b849a3f1c33aa26','.github/workflows/orbit-android-release.yml',{'reuse','build'},16944775760,'orbit-android-release'),
+              (49691565861,'c1ce414cd81aad9f4cbd1a814925cba4056714c5','.github/workflows/orbit-link-release-recovery.yml',{'verify','mac'},16950874815,'orbit-mac-release')]:
+              r=api(f'actions/runs/{run}')
+              assert r['head_sha']==sha and r['head_branch']=='main' and r['path']==path and r['event']=='push' and r['head_repository']['full_name']==repo and r['status']=='completed'
+              jobs=api(f'actions/runs/{run}/jobs?filter=latest&per_page=100')['jobs']
+              assert passed <= {j['name'] for j in jobs if j['conclusion']=='success'}
+              a=api(f'actions/runs/{run}/artifacts')['artifacts']
+              assert any(x['id']==artifact and x['name']==name and not x['expired'] for x in a)
+          changed=set(subprocess.check_output(['git','diff','--name-only','0e4248173415b00f1d2fe0083b849a3f1c33aa26',os.environ['GITHUB_SHA']],text=True).splitlines())
+          assert changed=={'.github/workflows/orbit-link-release-recovery.yml','.github/workflows/build.yml','.github/workflows/orbit-link-publish-only.yml'},changed
+          assert api('branches/main')['commit']['sha']==os.environ['GITHUB_SHA']
+          assert api('releases/latest')['tag_name']=='v0.11.16'
+          PY
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: orbit-android-release
+          path: dist
+          run-id: 49676237082
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: orbit-mac-release
+          path: dist
+          run-id: 49691565861
+          github-token: ${{ github.token }}
+      - name: Publish on current default-branch HEAD without additional scopes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd dist
+          cat android.sha256 mac.sha256 > SHA256SUMS-0.11.17.txt
+          sha256sum -c SHA256SUMS-0.11.17.txt
+          test "$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)" = "$GITHUB_SHA"
+          gh release create v0.11.17 PhoneBox-0.11.17.apk PhoneBox-0.11.17-osx-arm64.dmg SHA256SUMS-0.11.17.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title 'Orbit Deck 0.11.17 (Android 92)' --notes 'Native Orbit Link approval dialog, explicit side and permission diagnostics. Signed APK and DMG built from 0e4248173415b00f1d2fe0083b849a3f1c33aa26. Current release commit differs only in distribution workflows. Verified Android run 49676237082 and Mac run 49691565861. Physical Orbit Link validation pending.'
+          gh release view v0.11.17 --repo "$GITHUB_REPOSITORY" --json isDraft,assets | python3 -c 'import json,sys; r=json.load(sys.stdin); assert r["isDraft"]; assert {a["name"] for a in r["assets"]}=={"PhoneBox-0.11.17.apk","PhoneBox-0.11.17-osx-arm64.dmg","SHA256SUMS-0.11.17.txt"}'
+          gh release edit v0.11.17 --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          gh release view v0.11.17 --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,assets | python3 -c 'import json,sys; r=json.load(sys.stdin); assert not r["isDraft"] and not r["isPrerelease"]; assert {a["name"] for a in r["assets"]}=={"PhoneBox-0.11.17.apk","PhoneBox-0.11.17-osx-arm64.dmg","SHA256SUMS-0.11.17.txt"}'
